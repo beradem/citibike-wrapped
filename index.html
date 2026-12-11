@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NYC Bike Wrapped</title>
+<meta name="description" content="Your Citi Bike year as a Wrapped story: rides, miles, hills, weather, money and more. Free, open source, runs entirely in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://beradem.github.io/citibike-wrapped/">
+<meta property="og:title" content="Your Citi Bike year, wrapped.">
+<meta property="og:description" content="Rides, miles, hills climbed, the weather you braved and more. Free, open source, nothing uploaded.">
+<meta property="og:image" content="https://beradem.github.io/citibike-wrapped/img/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your Citi Bike year, wrapped.">
+<meta name="twitter:description" content="Rides, miles, hills climbed, the weather you braved and more. Free, open source, nothing uploaded.">
+<meta name="twitter:image" content="https://beradem.github.io/citibike-wrapped/img/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚲</text></svg>">
 <meta name="claude:search" content="A personal bike share year in review: tap-through story cards like a music streaming Wrapped, a full stats page with records, streaks, stations, routes, money, bikes and comparisons, and a personal map of every station and route with an animated timeline. Also called a ride recap, cycling stats or year in review.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -157,18 +169,60 @@ label.f input{font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;b
 body.nodata .tabs,body.nodata .yrs,body.nodata .view{display:none!important}
 .newf{margin-left:auto;min-height:36px;padding:0 14px;border-radius:99px;border:2px solid currentColor;background:none;color:inherit;font-weight:800;cursor:pointer}
 #status{max-width:640px;margin:48px auto;padding:0 24px;text-align:center;font:800 20px/1.4 Figtree,sans-serif}#status.err{color:#ff8a80}
-#land{max-width:720px;margin:0 auto;padding:40px 24px 64px;font-size:17px;line-height:1.5}
-#land h1{font:900 clamp(40px,7vw,68px)/1 Figtree,sans-serif;letter-spacing:-.03em;margin:0 0 18px}#land h1 em{font-style:normal;color:#ffd60a}
-#land .lede{font-size:20px;margin:0 0 12px}#land .priv{font-weight:800;color:#7fd39b;margin:0 0 28px}
-#land .steps{padding-left:24px;display:grid;gap:18px;margin:0 0 28px}#land .steps a{color:#3fb2ff}
-#land .bm{display:inline-block;margin:10px 0 6px;padding:14px 22px;border-radius:99px;background:#ffd60a;color:#06123d!important;font-weight:900;font-size:19px;text-decoration:none;cursor:grab}
-#land .hint{display:block;font-size:14px;opacity:.75}
+#land{font-size:17px;line-height:1.5;color:#06123d}
+#land a{color:#0b48ff}
+#land .hero{background:#0b48ff;color:#fff;overflow:hidden}
+#land .hero-in{max-width:1120px;margin:0 auto;padding:56px 24px 64px;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+#land .eyebrow{font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:13px;color:#9fd4ff;margin:0 0 14px}
+#land h1{font:900 clamp(44px,6.4vw,84px)/.95 Figtree,sans-serif;letter-spacing:-.035em;margin:0 0 22px}#land h1 em{font-style:normal;color:#ffd60a;display:inline-block}
+#land .lede{font-size:20px;margin:0 0 28px;color:#dbe6ff;max-width:34em}
+#land .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+#land .cta{display:inline-block;padding:15px 26px;border-radius:99px;background:#ffd60a;color:#06123d;font:900 18px Figtree,sans-serif;text-decoration:none;border:0;cursor:pointer;box-shadow:0 6px 0 #c9a600;transition:transform .15s}
+#land .cta:hover{transform:translateY(-2px)}
+#land .cta2{display:inline-block;padding:13px 24px;border-radius:99px;border:2px solid #ffffff80;color:#fff;font:800 17px Figtree,sans-serif;text-decoration:none}
+#land .cta2:hover{border-color:#fff}
+#land .chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0}#land .chips li{background:#ffffff1f;border-radius:99px;padding:6px 12px;font-size:14px;font-weight:700}
+#land .phone{margin:0;justify-self:center;text-align:center}
+#land .screen{position:relative;width:min(300px,70vw);aspect-ratio:540/884;border-radius:34px;overflow:hidden;border:10px solid #06123d;background:#06123d;box-shadow:0 30px 60px #0005,0 0 0 2px #ffffff30;transform:rotate(3deg)}
+#land .screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:pv 18s infinite}
+#land .screen img:nth-of-type(2){animation-delay:3s}#land .screen img:nth-of-type(3){animation-delay:6s}#land .screen img:nth-of-type(4){animation-delay:9s}#land .screen img:nth-of-type(5){animation-delay:12s}#land .screen img:nth-of-type(6){animation-delay:15s}
+@keyframes pv{0%{opacity:0;transform:scale(1.04)}3%{opacity:1;transform:none}16.7%{opacity:1}19.5%{opacity:0}100%{opacity:0}}
+#land .bars{position:absolute;z-index:2;top:10px;left:12px;right:12px;display:flex;gap:4px}#land .bars i{flex:1;height:3px;border-radius:2px;background:#ffffff55;overflow:hidden;position:relative}
+#land .bars i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left;animation:bar 18s infinite linear}
+#land .bars i:nth-child(2)::after{animation-delay:3s}#land .bars i:nth-child(3)::after{animation-delay:6s}#land .bars i:nth-child(4)::after{animation-delay:9s}#land .bars i:nth-child(5)::after{animation-delay:12s}#land .bars i:nth-child(6)::after{animation-delay:15s}
+@keyframes bar{0%{transform:scaleX(0)}16.6%{transform:scaleX(1)}16.7%,100%{transform:scaleX(0)}}
+#land figcaption{margin-top:18px;font-size:14px;color:#cfe0ff;font-weight:700}
+#land .how{max-width:1120px;margin:0 auto;padding:64px 24px 40px}
+#land h2{font:900 clamp(30px,4vw,44px)/1.05 Figtree,sans-serif;letter-spacing:-.02em;margin:0 0 28px}
+#land .steps{list-style:none;padding:0;margin:0 0 36px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+#land .step{position:relative;background:#fff;border-radius:22px;padding:24px;box-shadow:0 2px 0 #06123d14,0 10px 30px #06123d10}
+#land .step h3{font:900 21px/1.2 Figtree,sans-serif;margin:6px 0 14px}
+#land .step p{margin:12px 0 0;font-size:16px}
+#land .num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#0b48ff;color:#fff;font-weight:900}
+#land .demo{position:relative;height:118px;border-radius:14px;background:#eef2fb;overflow:hidden;display:grid;place-items:center}
+#land .bar{position:absolute;top:0;left:0;right:0;height:38px;background:#dfe5f3;border-bottom:1px solid #c9d2e8;display:flex;gap:8px;align-items:center;padding:0 10px}
+#land .bar span{width:46px;height:12px;border-radius:6px;background:#c3cce2}
+#land .bar .slot{font-size:12px;padding:4px 10px;border-radius:99px;background:#ffd60a;opacity:0;animation:slot 4s infinite}
+#land .fly{position:absolute;left:50%;top:70px;font-size:14px;padding:8px 14px;border-radius:99px;background:#ffd60a;box-shadow:0 6px 14px #06123d33;animation:fly 4s infinite;white-space:nowrap}
+@keyframes fly{0%,15%{transform:translate(-50%,0) scale(1);opacity:1}55%{transform:translate(10px,-64px) scale(.75);opacity:1}62%,100%{transform:translate(10px,-64px) scale(.75);opacity:0}}
+@keyframes slot{0%,58%{opacity:0}62%,92%{opacity:1}100%{opacity:0}}
+#land .cbx{width:82%;background:#06123d;color:#fff;border-radius:12px;padding:12px 14px;font-weight:700;font-size:14px;position:relative;overflow:hidden}
+#land .cbx i{position:absolute;left:0;bottom:0;height:4px;background:#ffd60a;animation:prog 3.5s infinite ease-out}
+@keyframes prog{from{width:8%}to{width:100%}}
+#land .mini{width:auto;height:104px;transform:rotate(-5deg);border-radius:10px;box-shadow:0 8px 20px #06123d33}
+#land .bm{display:inline-block;margin:16px 0 4px;padding:14px 22px;border-radius:99px;background:#ffd60a;color:#06123d!important;font-weight:900;font-size:19px;text-decoration:none;cursor:grab;box-shadow:0 5px 0 #c9a600}
+#land .hint{font-size:14px!important;opacity:.7;margin-top:6px!important}
 #land .filebtn{display:inline-block;padding:8px 16px;border-radius:99px;border:2px solid #0b48ff;background:none;color:#0b48ff;font:inherit;font-weight:800;cursor:pointer}
-#land details{margin:0 0 24px}#land summary{cursor:pointer;font-weight:800}#land details a{color:#3fb2ff}
+#land details{margin:0 0 12px}#land summary{cursor:pointer;font-weight:800}
 #land code{background:#06123d12;padding:1px 6px;border-radius:4px}
-#land .mob{display:none;font-weight:800;color:#ffd60a}@media(hover:none) and (pointer:coarse){#land .mob{display:block}}
-#land .fine{font-size:13px;opacity:.6;margin-top:36px}
-body.drag #land{outline:3px dashed #ffd60a;outline-offset:8px;border-radius:12px}
+#land .mob{display:none;background:#ffd60a;border-radius:18px;padding:18px 20px;margin:0 0 32px}#land .mob .cta{display:block;margin-top:12px;background:#06123d;color:#fff;box-shadow:none;text-align:center;width:100%}
+#land .trust{background:#06123d;color:#fff}#land .trust-in{max-width:1120px;margin:0 auto;padding:52px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+#land .trust h3{font:900 20px Figtree,sans-serif;margin:0 0 8px}#land .trust p{margin:0;color:#b9c2e6;font-size:16px}#land .trust a{color:#ffd60a}
+#land .fine{max-width:1120px;margin:0 auto;padding:24px 24px 48px;font-size:13px;opacity:.65}
+@media(max-width:860px){#land .hero-in{grid-template-columns:1fr;padding-top:40px}#land .steps,#land .trust-in{grid-template-columns:1fr}#land .screen{transform:none}}
+@media(hover:none) and (pointer:coarse),(max-width:700px){#land .mob{display:block}}
+@media(prefers-reduced-motion:reduce){#land *{animation:none!important}#land .screen img:first-of-type{opacity:1}#land .fly{display:none}#land .bar .slot{opacity:1}}
+body.drag #land .how{outline:3px dashed #0b48ff;outline-offset:8px;border-radius:12px}
 @media(prefers-reduced-motion:reduce){.card *,.top i.now b{animation:none!important}.streets .rt{stroke-dashoffset:0}}
 </style>
 </head>
@@ -182,18 +236,46 @@ body.drag #land{outline:3px dashed #ffd60a;outline-offset:8px;border-radius:12px
 <p id="loading">Loading…</p>
 <p id="status" role="status" hidden></p>
 <section id="land" hidden>
-<h1>Your year on Citi Bike, <em>wrapped.</em></h1>
-<p class="lede">Rides, miles, hills climbed, the weather you rode through, money saved, your busiest day and more, as a story you can tap through and share.</p>
-<p class="priv">🔒 Everything runs in your browser. Your ride history never leaves your computer.</p>
+<div class="hero"><div class="hero-in">
+<div class="copy">
+<p class="eyebrow">Free · Open source · Nothing uploaded</p>
+<h1>Your Citi Bike year, <em>wrapped.</em></h1>
+<p class="lede">Rides, miles, hills climbed, the weather you braved, money saved, your busiest day and your rider personality, as a story you can tap through and share.</p>
+<div class="ctas"><a class="cta" href="#how" onclick="event.preventDefault();document.getElementById('how').scrollIntoView({behavior:'smooth'})">Make mine</a><a class="cta2" href="https://github.com/beradem/citibike-wrapped" target="_blank" rel="noopener">View the code</a></div>
+<ul class="chips"><li>🔒 Runs in your browser</li><li>🚫 No login to us</li><li>👀 No tracking</li></ul>
+</div>
+<figure class="phone" aria-label="Preview of a Wrapped story, made from a sample rider">
+<div class="screen"><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<img src="img/rides.jpg" alt="Card: this year you took 260 rides"><img src="img/miles.jpg" alt="Card: you covered about 611 miles" loading="lazy"><img src="img/map.jpg" alt="Card: your year mapped" loading="lazy"><img src="img/rain.jpg" alt="Card: 26% of your rides were in rough weather" loading="lazy"><img src="img/cost.jpg" alt="Card: what your rides cost" loading="lazy"><img src="img/type.jpg" alt="Card: your rider personality" loading="lazy"></div>
+<figcaption>Sample rider. Yours uses your real rides.</figcaption>
+</figure>
+</div></div>
+
+<div class="how" id="how">
+<div class="mob"><b>📱 You're on your phone.</b> The ride reader needs a laptop or desktop browser. Send yourself the link and open it there.<button type="button" id="share" class="cta">Send me the link</button></div>
+<h2>Three steps, about two minutes</h2>
 <ol class="steps">
-<li><b>Drag this button to your bookmarks bar.</b><br><a id="bm" class="bm" href="#" onclick="event.preventDefault();alert('Drag this button up to your bookmarks bar, then click it on your Citi Bike ride history page.')">🚲 Get my rides</a><span class="hint">No bookmarks bar? Press ⌘ Shift B (Mac) or Ctrl Shift B (Windows).</span></li>
-<li><b>Log in at <a href="https://account.citibikenyc.com/ride-history" target="_blank" rel="noopener">account.citibikenyc.com/ride-history</a></b> and click the bookmark there. It opens every ride, then sends them to this page in a new tab. About two minutes for 400 rides.</li>
-<li><b>That's it.</b> Your Wrapped appears.</li>
+<li class="step"><span class="num">1</span><h3>Drag this to your bookmarks bar</h3>
+<div class="demo" aria-hidden="true"><div class="bar"><span></span><span></span><b class="slot">🚲 Get my rides</b></div><b class="fly">🚲 Get my rides</b></div>
+<a id="bm" class="bm" href="#" onclick="event.preventDefault();alert('Drag this button up to your bookmarks bar, then click it on your Citi Bike ride history page.')">🚲 Get my rides</a>
+<p class="hint">No bookmarks bar? ⌘ Shift B on a Mac, Ctrl Shift B on Windows.</p></li>
+<li class="step"><span class="num">2</span><h3>Click it on your ride history</h3>
+<div class="demo" aria-hidden="true"><div class="cbx">🚲 Reading ride 212 of 430…<i></i></div></div>
+<p>Log in at <a href="https://account.citibikenyc.com/ride-history" target="_blank" rel="noopener">account.citibikenyc.com/ride-history</a> and click the bookmark. It presses “Show more” until every ride is loaded, opens each one and reads it.</p></li>
+<li class="step"><span class="num">3</span><h3>Your Wrapped opens</h3>
+<div class="demo" aria-hidden="true"><img src="img/map.jpg" alt="" class="mini" loading="lazy"></div>
+<p>In a new tab, ready to tap through, screenshot and share. It stays on this computer until you hit Start over.</p></li>
 </ol>
 <p class="alt">Already have <code>citibike-rides.json</code>? <label class="filebtn">Choose the file<input type="file" id="pick" accept=".json,application/json" hidden></label> or drop it anywhere on this page.</p>
-<details><summary>Rather not use a bookmark?</summary><p>Copy the script, open your ride history page, open the browser console (⌘ Option J on a Mac in Chrome, Ctrl Shift J on Windows), paste it and press Enter. Chrome may ask you to type <code>allow pasting</code> first. It downloads <code>citibike-rides.json</code>, which you then drop here. The script is short and you can <a href="scraper.js" target="_blank">read it first</a>.</p><button type="button" id="copy" class="filebtn">Copy the script</button></details>
-<p class="mob">Works on a laptop or desktop browser. Phones can't run the bookmark.</p>
-<p class="fine">Not affiliated with Citi Bike or Lyft. Weather from Open-Meteo, elevation from USGS via AWS Terrain Tiles, neighborhoods from NYC open data. Distances are estimates.</p>
+<details><summary>Rather not use a bookmark?</summary><p>Copy the script, open your ride history page, open the browser console (⌘ Option J on a Mac in Chrome, Ctrl Shift J on Windows), paste it and press Enter. Chrome may ask you to type <code>allow pasting</code> first. It downloads <code>citibike-rides.json</code>, which you then drop here. The script is short: <a href="scraper.js" target="_blank">read it first</a>.</p><button type="button" id="copy" class="filebtn">Copy the script</button></details>
+</div>
+
+<div class="trust"><div class="trust-in">
+<div><h3>🔒 Private by design</h3><p>Your rides are read and crunched inside your own browser. Nothing is uploaded, there are no accounts and no analytics.</p></div>
+<div><h3>🧾 Open source</h3><p>Every line is on <a href="https://github.com/beradem/citibike-wrapped" target="_blank" rel="noopener">GitHub</a>, including the bookmark script, so you can check exactly what it does.</p></div>
+<div><h3>🌦️ Real-world data</h3><p>Hourly weather for every ride, USGS elevation for the hills you climbed, and NYC neighborhood maps.</p></div>
+</div></div>
+<p class="fine">Not affiliated with Citi Bike or Lyft. Weather from Open-Meteo, elevation from USGS via AWS Terrain Tiles, neighborhoods from NYC open data. Distances are estimates. <a href="https://github.com/beradem/citibike-wrapped" target="_blank" rel="noopener">GitHub</a></p>
 </section>
 <section class="view" id="v-story"><div id="stage"><div class="top" id="top"></div><div id="cards"></div><button class="nav p" id="prev" aria-label="Previous card"></button><button class="nav n" id="next" aria-label="Next card"></button></div></section>
 <section class="view" id="v-stats"></section>
@@ -425,7 +507,7 @@ function renderStats(){
 
 /* ---------- MAP ---------- */
 const proj=([lat,lng])=>[(lng+74.3)*1000*Math.cos(40.73*Math.PI/180),(41-lat)*1000];
-function pathD(k){const c=D.map.paths[k];if(c)return 'M'+c.map(q=>proj(q).map(v=>v.toFixed(1)).join(',')).join('L');const[a,b]=k.split('-').map(Number),s=D.map.stations;return 'M'+proj([s[a][1],s[a][2]]).map(v=>v.toFixed(1)).join(',')+'L'+proj([s[b][1],s[b][2]]).map(v=>v.toFixed(1)).join(',')}
+function pathD(k){const c=D.map.paths[k];if(c)return 'M'+c.map(q=>proj(q).map(v=>v.toFixed(1)).join(',')).join('L');const[a,b]=k.split('-').map(Number),s=D.map.stations;const P=proj([s[a][1],s[a][2]]),Q=proj([s[b][1],s[b][2]]),dx=Q[0]-P[0],dy=Q[1]-P[1],m=[(P[0]+Q[0])/2-dy*.18,(P[1]+Q[1])/2+dx*.18];return `M${P[0].toFixed(1)},${P[1].toFixed(1)}Q${m[0].toFixed(1)},${m[1].toFixed(1)} ${Q[0].toFixed(1)},${Q[1].toFixed(1)}`}
 function polyPath(g){const rings=g.type==='Polygon'?[g.coordinates]:g.coordinates;return rings.map(p=>p.map(r=>'M'+r.map(([x,y])=>proj([y,x]).map(v=>v.toFixed(1)).join(',')).join('L')+'Z').join('')).join('')}
 function commuteSVG(o){
   const st=D.map.stations,ks=[...new Set(o.origins)],cnt=new Map();o.origins.forEach(k=>cnt.set(k,(cnt.get(k)||0)+1));
@@ -559,6 +641,7 @@ fetch('scraper.js').then(r=>r.text()).then(code=>{
   $('bm').href='javascript:'+encodeURIComponent(bm.replace(/^\s*\/\/.*$/gm,''));
   $('copy').onclick=()=>{navigator.clipboard.writeText(bm).then(()=>{$('copy').textContent='Copied. Paste it into the console on your ride history page.'})};
 });
+$('share').addEventListener('click',()=>{const u=location.href.split('#')[0];if(navigator.share)navigator.share({title:'NYC Bike Wrapped',text:'Make my Citi Bike Wrapped on my laptop',url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>{$('share').textContent='Link copied'})});
 const saved=store.get('bw-raw');
 if(location.hash==='#receive'&&window.opener){show_land();$('land').hidden=true;say('Waiting for your rides from the Citi Bike tab… Keep that tab open. This takes about a minute.');try{window.opener.postMessage({type:'bw-ready'},CB)}catch(e){}}
 else if(saved){try{crunch(JSON.parse(saved))}catch(e){show_land()}}
