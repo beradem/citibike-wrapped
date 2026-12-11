@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NYC Bike Wrapped</title>
+<meta name="claude:search" content="A personal bike share year in review: tap-through story cards like a music streaming Wrapped, a full stats page with records, streaks, stations, routes, money, bikes and comparisons, and a personal map of every station and route with an animated timeline. Also called a ride recap, cycling stats or year in review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f1f);--ink:light-dark(#06123d,#eef1ff);--soft:light-dark(#eef2ff,#141a33);--line:light-dark(#d5dcf2,#262e50);--mute:light-dark(#4b5578,#a3abcc);--blue:#0a4bff;--sky:#3fb2ff;--red:#ff3b30;--yel:#ffd60a;--pink:#ff9ccf;--deep:#06123d;--night:#0b0f1f;--hot:light-dark(#0a4bff,#3fb2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(16px,3vw);background:var(--blue);color:#fff}
+header b{font:900 19px Figtree,sans-serif;margin-right:auto}
+.tabs,.yrs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs a,.yrs button{min-height:40px;padding:0 15px;border-radius:99px;border:2px solid rgba(255,255,255,.55);background:none;color:#fff;font-weight:800;font-size:15px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.tabs a[aria-current=page],.yrs button[aria-pressed=true]{background:#fff;color:var(--blue);border-color:#fff}
+main{flex:1;min-height:0;position:relative}
+.view{display:none;height:100%}.view.on{display:block}
+#v-story{background:light-dark(#dfe5f5,#04060d);display:none;place-items:center}#v-story.on{display:grid}
+#v-stats.on,#v-map.on{overflow:auto}
+/* story */
+#stage{position:relative;height:min(100%,calc(100vw*16/9));aspect-ratio:9/16;max-width:100vw;container-type:size;overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(max-width:520px){#stage{height:100%;width:100%;aspect-ratio:auto}}
+.card{position:absolute;inset:0;padding:15cqw 8cqw 9cqw;display:flex;flex-direction:column;justify-content:center;gap:2.6cqw;visibility:hidden;overflow:hidden}
+.card.on{visibility:visible}
+.card>*{position:relative;z-index:1}
+.deco{position:absolute;z-index:0;pointer-events:none}
+.k{font:800 5cqw/1.15 Figtree,sans-serif;margin:0}
+.h{font:900 10.5cqw/1 Figtree,sans-serif;letter-spacing:-.03em;margin:0;overflow-wrap:anywhere}
+.mega{font:900 32cqw/.85 Figtree,sans-serif;letter-spacing:-.06em;margin:0;font-variant-numeric:tabular-nums}
+.big{font:900 20cqw/.9 Figtree,sans-serif;letter-spacing:-.05em;margin:0;font-variant-numeric:tabular-nums}
+.s{font:600 4.2cqw/1.35 Figtree,sans-serif;margin:0;opacity:.88}
+.list{display:grid;gap:2.4cqw;margin:1cqw 0 0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:8cqw minmax(0,1fr) auto;align-items:baseline;gap:2cqw;font:800 4.6cqw/1.15 Figtree,sans-serif}
+.list li b{font-size:6.4cqw;font-weight:900}.list li span:last-child{font-weight:600;opacity:.75;font-size:4cqw}
+.route{display:grid;grid-template-columns:7cqw minmax(0,1fr);gap:0 4cqw;margin-top:3cqw}
+.route i{width:7cqw;height:7cqw;border-radius:50%;background:var(--red);border:2cqw solid #fff}
+.route u{width:2.4cqw;margin-left:2.3cqw;background:#fff;min-height:16cqw}
+.route p{font:900 7.4cqw/1.02 Figtree,sans-serif;margin:0;align-self:center;letter-spacing:-.02em}
+.cols{display:flex;align-items:flex-end;gap:1cqw;height:38cqw;margin-top:3cqw}
+.cols div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:1.4cqw;font:800 3.2cqw Figtree,sans-serif}
+.cols span{width:100%;border-radius:1.2cqw 1.2cqw .4cqw .4cqw;background:currentColor;opacity:.3;transform-origin:bottom}
+.cols .pk span{opacity:1;background:var(--red)}
+.tl{list-style:none;margin:1cqw 0 0;padding:0 0 0 5cqw;border-left:1.6cqw solid var(--red);display:grid;gap:2cqw}
+.tl li{position:relative;font:800 3.7cqw/1.2 Figtree,sans-serif}
+.tl li::before{content:"";position:absolute;left:-8.4cqw;top:.5cqw;width:3.6cqw;height:3.6cqw;border-radius:50%;background:var(--yel);border:1cqw solid var(--red)}
+.tl small{font-weight:600;opacity:.7;margin-right:2cqw}
+.vs{display:grid;gap:2.6cqw;margin-top:3cqw}
+.vs div{display:grid;gap:1.2cqw;font:800 4.2cqw Figtree,sans-serif}
+.vs i{display:block;height:10cqw;border-radius:2cqw;background:color-mix(in srgb,currentColor 28%,transparent);transform-origin:left;font:900 5.6cqw/10cqw Figtree,sans-serif;font-style:normal;padding-left:3cqw;white-space:nowrap}
+.vs .me i{background:#fff;color:var(--deep)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:4.5cqw 4cqw;margin-top:2cqw}
+.duo b{display:block;font:900 11cqw/.95 Figtree,sans-serif;letter-spacing:-.04em}
+.duo span{font:700 3.7cqw/1.25 Figtree,sans-serif;opacity:.82}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;margin-top:2cqw}
+.badges div{border-radius:3cqw;padding:3.4cqw;background:rgba(255,255,255,.14);font:800 4.2cqw/1.15 Figtree,sans-serif}
+.badges div.got{background:#fff;color:var(--deep)}
+.badges small{display:block;font-weight:600;font-size:3.2cqw;opacity:.75;margin-top:1cqw}
+.poster{background:var(--yel);color:var(--deep);border-radius:4cqw;padding:6cqw 5.5cqw;display:grid;gap:3.4cqw}
+.poster .row{display:grid;grid-template-columns:1fr 1fr;gap:4cqw}
+.poster h3{margin:0 0 .6cqw;font:800 3.3cqw Figtree,sans-serif;opacity:.7}
+.poster ol{margin:0;padding:0;list-style:none;font:800 3.6cqw/1.3 Figtree,sans-serif}
+.poster ol li{display:flex;gap:1.6cqw}
+.poster .n{font:900 9cqw/1 Figtree,sans-serif;letter-spacing:-.04em}
+.top{position:absolute;z-index:5;left:4cqw;right:4cqw;top:4cqw;display:flex;gap:1cqw}
+.top i{flex:1;height:.9cqw;border-radius:1cqw;background:rgba(255,255,255,.35);overflow:hidden}
+.top i b{display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0)}
+.top i.done b{transform:none}.top i.now b{animation:fill var(--dur,7s) linear forwards}
+#stage.light .top i{background:rgba(6,18,61,.22)}#stage.light .top i b{background:var(--deep)}
+#stage.paused .top i.now b,#stage.paused .card.on *{animation-play-state:paused}
+.nav{position:absolute;z-index:4;top:0;bottom:0;background:none;border:0;cursor:pointer;padding:0}
+.nav.p{left:0;width:33%}.nav.n{right:0;width:67%}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(6cqw)}}
+@keyframes slam{0%{opacity:0;transform:scale(1.6)}60%{opacity:1}100%{transform:none}}
+@keyframes gy{from{transform:scaleY(0)}}@keyframes gx{from{transform:scaleX(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes drift{50%{transform:translate(4cqw,-3cqw)}}
+.card.on .a{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.card.on .sl{animation:slam .6s cubic-bezier(.2,.8,.2,1) both}
+.card.on .cols span{animation:gy .8s cubic-bezier(.2,.8,.2,1) both}
+.card.on .vs i{animation:gx 1s cubic-bezier(.2,.8,.2,1) both}
+.nysign{display:inline-grid;gap:1.4cqw;justify-items:start;position:relative;margin:5cqw 0 6cqw;padding-left:1cqw;justify-self:start;align-self:flex-start}
+.nysign span{background:#0b6b3a;color:#fff;font:800 7.4cqw/1.1 Figtree,sans-serif;padding:1.6cqw 3.4cqw;border-radius:1.4cqw;box-shadow:inset 0 0 0 .7cqw #0b6b3a,inset 0 0 0 1.2cqw #fff;letter-spacing:-.01em}
+.nysign span.x{transform:perspective(60cqw) rotateY(-28deg);transform-origin:left;margin-left:4cqw;background:#085c31}
+.nysign i{position:absolute;left:2.5cqw;top:-1.5cqw;bottom:-5cqw;width:2cqw;background:#c6cde0;z-index:-1;border-radius:1cqw}
+.card.on .dash{animation:dashmove 1.2s linear infinite}@keyframes dashmove{to{stroke-dashoffset:-24}}
+.card.on .hoops svg{animation:slam .5s cubic-bezier(.2,.8,.2,1) both}
+.docks .led{fill:#2b3a6b}.card.on .docks .led{animation:led .3s ease-out forwards}@keyframes led{to{fill:#ffd60a}}
+.card.on .rain path{animation:rain 1.1s linear infinite}@keyframes rain{from{transform:translate(0,-20px)}to{transform:translate(-6px,30px)}}
+.card.on .blink{animation:blink 1.6s steps(1) infinite}@keyframes blink{50%{opacity:.35}}
+.card.on .spin{animation:spin 9s linear infinite}
+.duo.cm{gap:3cqw 4cqw;margin-top:1cqw}.duo.cm b{font-size:8cqw}.duo.cm span{font-size:3.5cqw}
+.streets{width:100%;flex:1;min-height:0;margin-top:2cqw}
+.streets .rt{fill:none;stroke:#ffd60a;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.card.on .streets .rt{animation:draw 1.4s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.streets .bo{fill:#18264f;stroke:#2c3f7a;stroke-width:.5}.card.on .drift{animation:drift 6s ease-in-out infinite}
+/* stats */
+.band{padding:clamp(28px,4vw,56px) max(16px,5vw)}
+.in{max-width:1240px;margin:0 auto}
+.sec{border-top:6px solid var(--ink)}
+.sec:nth-of-type(odd){background:var(--soft)}
+h2{font:900 clamp(30px,4.4vw,48px)/1.05 Figtree,sans-serif;margin:0 0 6px;letter-spacing:-.02em}
+h3{font:800 19px/1.25 Figtree,sans-serif;margin:0 0 10px}
+.lede{color:var(--mute);margin:0 0 24px;max-width:70ch}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:26px 28px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px 40px;margin-top:32px}
+.st b{display:block;font:900 clamp(34px,4.6vw,50px)/1 Figtree,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.st span{display:block;font-weight:700;margin-top:4px}
+.st small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.st.hot b{color:var(--hot)}
+.hb{display:grid;gap:7px}
+.hb div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-weight:600;font-size:15px}
+.hb i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--hot);opacity:.85}
+.hb div:first-child i{background:var(--red);opacity:1}
+.vb{display:flex;align-items:flex-end;gap:3px;height:150px}
+.vb div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
+.vb span{width:100%;background:var(--hot);border-radius:4px 4px 1px 1px;min-height:1px}
+.vb .pk span{background:var(--red)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800;font-size:14px;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.heat{display:grid;grid-template-columns:2.4em repeat(24,minmax(0,1fr));gap:2px;font-size:13px;font-weight:700;color:var(--mute)}
+.heat i{aspect-ratio:1;border-radius:3px;background:var(--hot)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-weight:700;font-size:14px}
+.chip.got{background:var(--red);color:#fff;border-color:var(--red)}
+.lock{border:2px dashed var(--line);border-radius:12px;padding:16px 18px;color:var(--mute)}
+.ride{font-size:14px;color:var(--mute)}
+label.f{display:grid;gap:6px;font-weight:700;max-width:320px}
+label.f input{font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}
+.jump{display:flex;gap:8px;overflow-x:auto;padding:12px max(16px,5vw);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3}
+.jump a{flex:none;color:var(--ink);font-weight:800;font-size:14px;text-decoration:none;padding:8px 12px;border-radius:99px;background:var(--soft)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-weight:700}}
+/* map */
+#v-map{background:var(--night);color:#fff}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;height:100%}
+@media(max-width:820px){.mapwrap{grid-template-columns:1fr;grid-template-rows:minmax(420px,62vh) auto;height:auto}}
+#mapsvg{width:100%;height:100%;display:block;cursor:grab;touch-action:none;background:#0d1630}
+.side{padding:18px;display:grid;gap:14px;align-content:start;background:var(--night)}
+.side h2{font-size:30px;color:#fff}
+.side p{margin:0;color:#b9c2e6;font-size:15px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.ctl button{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid #3fb2ff;background:none;color:#fff;font-weight:800;cursor:pointer}
+.ctl button[aria-pressed=true]{background:#3fb2ff;color:#06123d}
+#clock{font:900 30px Figtree,sans-serif;color:var(--yel)}
+#tip{position:absolute;pointer-events:none;background:#fff;color:#06123d;border-radius:8px;padding:6px 10px;font-size:14px;font-weight:700;display:none;max-width:240px;z-index:5}
+#loading{padding:40px;text-align:center;font-weight:800}
+body.nodata .tabs,body.nodata .yrs,body.nodata .view{display:none!important}
+.newf{margin-left:auto;min-height:36px;padding:0 14px;border-radius:99px;border:2px solid currentColor;background:none;color:inherit;font-weight:800;cursor:pointer}
+#status{max-width:640px;margin:48px auto;padding:0 24px;text-align:center;font:800 20px/1.4 Figtree,sans-serif}#status.err{color:#ff8a80}
+#land{max-width:720px;margin:0 auto;padding:40px 24px 64px;font-size:17px;line-height:1.5}
+#land h1{font:900 clamp(40px,7vw,68px)/1 Figtree,sans-serif;letter-spacing:-.03em;margin:0 0 18px}#land h1 em{font-style:normal;color:#ffd60a}
+#land .lede{font-size:20px;margin:0 0 12px}#land .priv{font-weight:800;color:#7fd39b;margin:0 0 28px}
+#land .steps{padding-left:24px;display:grid;gap:18px;margin:0 0 28px}#land .steps a{color:#3fb2ff}
+#land .bm{display:inline-block;margin:10px 0 6px;padding:14px 22px;border-radius:99px;background:#ffd60a;color:#06123d!important;font-weight:900;font-size:19px;text-decoration:none;cursor:grab}
+#land .hint{display:block;font-size:14px;opacity:.75}
+#land .filebtn{display:inline-block;padding:8px 16px;border-radius:99px;border:2px solid #0b48ff;background:none;color:#0b48ff;font:inherit;font-weight:800;cursor:pointer}
+#land details{margin:0 0 24px}#land summary{cursor:pointer;font-weight:800}#land details a{color:#3fb2ff}
+#land code{background:#06123d12;padding:1px 6px;border-radius:4px}
+#land .mob{display:none;font-weight:800;color:#ffd60a}@media(hover:none) and (pointer:coarse){#land .mob{display:block}}
+#land .fine{font-size:13px;opacity:.6;margin-top:36px}
+body.drag #land{outline:3px dashed #ffd60a;outline-offset:8px;border-radius:12px}
+@media(prefers-reduced-motion:reduce){.card *,.top i.now b{animation:none!important}.streets .rt{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<header>
+<b>NYC Bike Wrapped</b><button type="button" id="newfile" class="newf" hidden>Start over</button>
+<nav class="tabs" aria-label="Views"><a href="#story" id="t-story">Story</a><a href="#stats" id="t-stats">All stats</a><a href="#map" id="t-map">Map</a></nav>
+<div class="yrs" id="yrs" aria-label="Year"></div>
+</header>
+<main>
+<p id="loading">Loading…</p>
+<p id="status" role="status" hidden></p>
+<section id="land" hidden>
+<h1>Your year on Citi Bike, <em>wrapped.</em></h1>
+<p class="lede">Rides, miles, hills climbed, the weather you rode through, money saved, your busiest day and more, as a story you can tap through and share.</p>
+<p class="priv">🔒 Everything runs in your browser. Your ride history never leaves your computer.</p>
+<ol class="steps">
+<li><b>Drag this button to your bookmarks bar.</b><br><a id="bm" class="bm" href="#" onclick="event.preventDefault();alert('Drag this button up to your bookmarks bar, then click it on your Citi Bike ride history page.')">🚲 Get my rides</a><span class="hint">No bookmarks bar? Press ⌘ Shift B (Mac) or Ctrl Shift B (Windows).</span></li>
+<li><b>Log in at <a href="https://account.citibikenyc.com/ride-history" target="_blank" rel="noopener">account.citibikenyc.com/ride-history</a></b> and click the bookmark there. It opens every ride, then sends them to this page in a new tab. About two minutes for 400 rides.</li>
+<li><b>That's it.</b> Your Wrapped appears.</li>
+</ol>
+<p class="alt">Already have <code>citibike-rides.json</code>? <label class="filebtn">Choose the file<input type="file" id="pick" accept=".json,application/json" hidden></label> or drop it anywhere on this page.</p>
+<details><summary>Rather not use a bookmark?</summary><p>Copy the script, open your ride history page, open the browser console (⌘ Option J on a Mac in Chrome, Ctrl Shift J on Windows), paste it and press Enter. Chrome may ask you to type <code>allow pasting</code> first. It downloads <code>citibike-rides.json</code>, which you then drop here. The script is short and you can <a href="scraper.js" target="_blank">read it first</a>.</p><button type="button" id="copy" class="filebtn">Copy the script</button></details>
+<p class="mob">Works on a laptop or desktop browser. Phones can't run the bookmark.</p>
+<p class="fine">Not affiliated with Citi Bike or Lyft. Weather from Open-Meteo, elevation from USGS via AWS Terrain Tiles, neighborhoods from NYC open data. Distances are estimates.</p>
+</section>
+<section class="view" id="v-story"><div id="stage"><div class="top" id="top"></div><div id="cards"></div><button class="nav p" id="prev" aria-label="Previous card"></button><button class="nav n" id="next" aria-label="Next card"></button></div></section>
+<section class="view" id="v-stats"></section>
+<section class="view" id="v-map"><div class="mapwrap"><div style="position:relative;min-height:0"><svg id="mapsvg" role="img" aria-label="Map of every station and route you rode"></svg><div id="tip"></div></div>
+<div class="side">
+<h2>Your map</h2>
+<p id="mapsum"></p>
+<div class="ctl"><button type="button" id="play">Play timeline</button><button type="button" id="fit">Fit my rides</button><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
+<div id="clock"></div>
+<p>Dots are stations, sized by how often you used them. Lines join the stations you rode between, brighter the more you rode them. Yellow squares mark your center of gravity each season, joined in order; hover one to see which. Drag to pan, scroll or use the buttons to zoom.</p>
+</div></div></section>
+</main>
+<script src="engine.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=0)=>(+n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=(n,d=2)=>(n<0?'−':'')+'$'+fmt(Math.abs(n),d);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const hr=h=>(h%12||12)+(h<12?' am':' pm');
+const ym=s=>{const[y,m]=s.split('-');return MON[m-1]+' '+y};
+const rt=r=>r.s?`${esc(r.s)} → ${esc(r.e)}`:'Ride without station details';
+const rideLine=r=>`${esc(r.date)}, ${esc(r.time)} · ${rt(r)} · ${r.dur} min · ~${fmt(r.dist,1)} mi · ${usd(r.price)}`;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let D,cur='2026',view='story',idx=0,timer=null,cards=[],left=0,started=0,held=false;
+
+/* ---------- STORY ---------- */
+/* ---------- NYC street icons (decorations behind story cards) ---------- */
+const svgAt=(x,y,w,vb,body,extra='')=>`<svg class="deco ${extra}" style="left:${x}cqw;top:${y}cqw;width:${w}cqw" viewBox="${vb}" aria-hidden="true">${body}</svg>`;
+const bikeG=(c,sw=5)=>`<g fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="50" r="16"/><circle cx="80" cy="50" r="16"/><path d="M20 50L40 28H66L80 50M40 28L50 50H20M50 50L66 28M66 28L68 19H74M38 21H46M40 28L41 21"/><circle cx="62" cy="5" r="5.5" fill="${c}" stroke="none"/><path d="M60 12L45 22M57 15L69 19M45 22L53 37L50 50"/></g>`;
+const NYG='#0b6b3a';
+const icoStencil=()=>`<svg class="deco" style="left:56cqw;top:-12cqw;width:46cqw;height:210cqw;overflow:visible" viewBox="0 0 200 913" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><g transform="rotate(7 100 456)"><rect x="18" y="-400" width="164" height="2400" fill="#7fd39b"/><path d="M22 -400V2000M178 -400V2000" stroke="#fff" stroke-width="6" stroke-dasharray="26 18"/><g transform="translate(40 120) scale(1.15)">${bikeG('#fff',7)}</g><path d="M100 220V300M70 255L100 222L130 255" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="square"/><g transform="translate(40 700) scale(1.15)" opacity=".7">${bikeG('#fff',7)}</g><path d="M100 800V880M70 835L100 802L130 835" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="square" opacity=".7"/></g></svg>`;
+const icoLane=()=>`<svg class="deco" style="left:30cqw;top:-40cqw;width:100cqw;height:100cqw;overflow:visible" viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(35 100 100)"><rect x="-400" y="75" width="1000" height="50" fill="#2e9e5b"/><path class="dash" d="M-400 79H600M-400 121H600" stroke="#fff" stroke-width="2.6" stroke-dasharray="14 10"/><g transform="translate(78 89) scale(.3)">${bikeG('#fff',8)}</g><path d="M118 100H146M136 91L147 100L136 109" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="square"/><g transform="translate(-30 89) scale(.3)" opacity=".6">${bikeG('#fff',8)}</g></g></svg>`;
+const signs=(name)=>{const [a,b]=String(name).split(/\s*&\s*/);return `<div class="nysign"><span>${esc(a)}</span>${b?`<span class="x">${esc(b)}</span>`:''}<i></i></div>`};
+const icoPole=(a,b)=>{const t=x=>esc(String(x).split(/\s*&\s*/)[0]);const L=x=>Math.min(100,String(x).split(/\s*&\s*/)[0].length*7.4);return svgAt(58,134,40,'0 0 120 200',`<rect x="56" y="20" width="7" height="190" fill="#7c8597"/><g transform="rotate(-6 60 40)"><rect x="4" y="24" width="112" height="28" rx="3" fill="${NYG}" stroke="#fff" stroke-width="2"/><text x="60" y="43.5" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" textLength="${L(a)}" lengthAdjust="spacingAndGlyphs">${t(a)}</text></g><g transform="translate(60 74) skewY(14) scale(.72 1)"><rect x="-56" y="0" width="112" height="28" rx="3" fill="#085c31" stroke="#fff" stroke-width="2"/><text x="0" y="19.5" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" textLength="${L(b)}" lengthAdjust="spacingAndGlyphs">${t(b)}</text></g><circle cx="59.5" cy="18" r="6" fill="#7c8597"/>`)};
+const icoSkyline=()=>{let x=0,b='';const hs=[18,30,22,44,26,58,34,24,40,70,28,36,20,48,30,26,16];hs.forEach((h,i)=>{const w=9+(i*7)%8;b+=`<rect x="${x}" y="${100-h}" width="${w}" height="${h}" fill="#e7bd00"/>`;if(h>40)for(let k=0;k<h/9;k++)b+=`<rect x="${x+2}" y="${100-h+4+k*9}" width="${w-4}" height="2" fill="#f4d000"/>`;x+=w+1});return `<svg class="deco" style="left:0;bottom:0;width:100cqw;height:20cqw" viewBox="0 0 ${x} 104" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${b}<rect y="100" width="${x}" height="4" fill="#c9a400"/><g transform="translate(${x*.62} 86) scale(.15)">${bikeG('#06123d',7)}</g></svg>`};
+const icoLamp=()=>`<svg class="deco" style="right:0;top:3cqw;width:34cqw" viewBox="0 0 100 160" aria-hidden="true"><path d="M60 22L18 150H100V150L74 22Z" fill="#fff" opacity=".35"/><rect x="86" y="10" width="5" height="150" fill="#06123d"/><path d="M88.5 12C88 4 74 4 70 12" fill="none" stroke="#06123d" stroke-width="5"/><path d="M58 12h24l-4 9H62z" fill="#06123d"/><rect x="62" y="20" width="16" height="3" rx="1.5" fill="#ffd60a"/><ellipse cx="60" cy="150" rx="40" ry="5" fill="#fff" opacity=".5"/><g transform="translate(40 134) scale(.26)">${bikeG('#06123d',8)}</g></svg>`;
+const icoHoops=n=>{n=Math.min(n,12);return `<div class="deco hoops" style="left:6cqw;right:6cqw;top:9cqw;height:16cqw;display:flex;gap:1.5cqw">${Array.from({length:n},(_,i)=>`<svg viewBox="0 0 40 60" style="flex:1;height:100%;animation-delay:${.4+i*.12}s"><circle cx="20" cy="22" r="16" fill="none" stroke="#ffd60a" stroke-width="4.5"/><path d="M4 22H36M20 38V58" stroke="#ffd60a" stroke-width="4.5"/></svg>`).join('')}</div>`};
+const icoSignal=rainy=>`<svg class="deco" style="right:6cqw;top:10cqw;width:20cqw" viewBox="0 0 40 92" aria-hidden="true"><rect x="2" y="2" width="36" height="88" rx="8" fill="#06123d"/><circle cx="20" cy="18" r="10" fill="#3b2a2a"/><circle cx="20" cy="46" r="10" fill="#3b3a22"/><circle cx="20" cy="74" r="11" fill="#0c3b22"/><g class="blink" transform="translate(11 68) scale(.18)">${bikeG('#34e07a',8)}</g></svg>${rainy?`<svg class="deco rain" style="left:0;top:0;width:100cqw;height:100cqh" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:26},(_,i)=>`<path d="M${(i*37)%100} ${(i*53)%140}l-3 9" stroke="#fff" stroke-width=".6" opacity=".55" style="animation-delay:-${(i*.13).toFixed(2)}s"/>`).join('')}</svg>`:''}`;
+const icoBridge=()=>{const cab=(x0,x1,ya,yb,sag)=>{const pts=[];for(let k=0;k<=20;k++){const t=k/20,x=x0+(x1-x0)*t,y=ya+(yb-ya)*t+sag*4*t*(1-t);pts.push([x,y])}return pts};const main=cab(56,148,30,30,30),l=cab(-10,56,58,30,8),r=cab(148,214,30,58,8);const line=p=>'M'+p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L');const hang=p=>p.filter((_,k)=>k%2).map(([x,y])=>`<path d="M${x.toFixed(1)} ${y.toFixed(1)}V70"/>`).join('');const tower=x=>`<path d="M${x-6} 92V24H${x+6}V92M${x-7} 42H${x+7}M${x-7} 58H${x+7}M${x-6} 24L${x} 18L${x+6} 24" stroke-width="2.4"/>`;return `<svg class="deco" style="left:0;bottom:0;width:100cqw" viewBox="0 15 200 77" aria-hidden="true"><g fill="none" stroke="#ffd60a" stroke-linecap="round" stroke-linejoin="round"><path d="${line(main)}${line(l)}${line(r)}" stroke-width="1.6"/><g stroke-width=".6" opacity=".75">${hang(main)}${hang(l)}${hang(r)}</g><path d="M-10 70H210" stroke-width="2.4"/>${tower(56)}${tower(148)}</g><rect x="-10" y="80" width="220" height="20" fill="#0a4bff" opacity=".25"/></svg>`};
+const icoDocks=()=>`<div class="deco docks" style="left:6cqw;right:6cqw;top:9cqw;height:18cqw;display:flex;align-items:flex-end;gap:2.4cqw">${Array.from({length:10},(_,i)=>`<svg viewBox="0 0 20 60" style="flex:1;height:100%"><rect x="6" y="8" width="8" height="52" rx="2" fill="#06123d"/><rect x="5" y="4" width="10" height="10" rx="2" fill="#06123d"/><circle class="led" cx="10" cy="9" r="2.6" style="animation-delay:${.5+i*.15}s"/></svg>`).join('')}</div>`;
+const icoCards=()=>`<svg class="deco" style="right:-4cqw;top:6cqw;width:52cqw" viewBox="0 0 120 90" aria-hidden="true"><g transform="rotate(-12 50 40)"><rect x="8" y="14" width="86" height="54" rx="5" fill="#ffd60a"/><rect x="8" y="24" width="86" height="10" fill="#06123d"/><rect x="8" y="50" width="86" height="8" fill="#0a4bff"/><text x="14" y="47" font-size="7" font-weight="900" fill="#06123d">SWIPE</text></g><g transform="rotate(14 96 62)"><rect x="80" y="40" width="22" height="36" rx="10" fill="#0a4bff" stroke="#fff" stroke-width="2"/><circle cx="91" cy="49" r="4" fill="none" stroke="#fff" stroke-width="2"/><g transform="translate(84 58) scale(.14)">${bikeG('#fff',9)}</g></g></svg>`;
+const icoRoute=()=>`<svg class="deco" style="right:6cqw;top:10cqw;width:28cqw" viewBox="0 0 60 92" aria-hidden="true"><rect x="27" y="40" width="6" height="60" fill="#c6cde0"/><rect x="2" y="2" width="56" height="46" rx="4" fill="${NYG}" stroke="#fff" stroke-width="2.5"/><g transform="translate(13 8) scale(.34)">${bikeG('#fff',8)}</g><text x="30" y="42" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">BIKE ROUTE</text></svg>`;
+const icoSharrow=()=>svgAt(62,-2,34,'0 0 100 150',`<path d="M20 58L50 34L80 58M20 84L50 60L80 84" fill="none" stroke="#0a4bff" stroke-width="10" stroke-linejoin="miter"/><g transform="translate(18 98) scale(.64)">${bikeG('#0a4bff',8)}</g>`);
+
+const bike=`<svg class="deco drift" style="right:-8cqw;bottom:4cqw;width:96cqw" viewBox="0 0 520 360" aria-hidden="true"><ellipse cx="260" cy="320" rx="210" ry="14" fill="#06123d" opacity=".3"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="spin" style="transform-origin:130px 250px"><circle cx="130" cy="250" r="66" stroke="#06123d" stroke-width="16"/><path d="M130 190V310M70 250H190M88 208L172 292M172 208L88 292" stroke="#fff" stroke-width="2.5" opacity=".6"/></g><g class="spin" style="transform-origin:390px 250px"><circle cx="390" cy="250" r="66" stroke="#06123d" stroke-width="16"/><path d="M390 190V310M330 250H450M348 208L432 292M432 208L348 292" stroke="#fff" stroke-width="2.5" opacity=".6"/></g><path d="M130 250 L230 260 M230 260 C250 200 270 170 300 150 L390 250" stroke="#f4f6fb" stroke-width="20"/><path d="M300 150 L330 92 M320 92 L362 82" stroke="#d6dbe8" stroke-width="12"/><path d="M190 150 L230 260 M130 250 L190 160" stroke="#d6dbe8" stroke-width="12"/></g><rect x="160" y="130" width="70" height="20" rx="10" fill="#06123d"/><path d="M232 252 C250 208 268 180 296 160" stroke="#3fb2ff" stroke-width="13" fill="none" stroke-linecap="round"/><rect x="344" y="96" width="78" height="48" rx="6" fill="#ff3b30"/><path d="M344 110H422M344 124H422" stroke="#c4271d" stroke-width="3"/><circle cx="230" cy="258" r="16" fill="#06123d"/></svg>`;
+const ring=(c,x,y,w)=>`<svg class="deco spin" style="left:${x}cqw;top:${y}cqw;width:${w}cqw" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="${c}" stroke-width="7" stroke-dasharray="6 9"/></svg>`;
+const blob=(c,x,y,w)=>`<div class="deco drift" style="left:${x}cqw;top:${y}cqw;width:${w}cqw;height:${w}cqw;border-radius:50%;background:${c}"></div>`;
+const dl=n=>`style="animation-delay:${n}s"`;
+const cnt=(n,dec=0,pre='')=>`<span data-to="${n}" data-dec="${dec}" data-pre="${pre}">${pre}${fmt(n,dec)}</span>`;
+const cols=(v,lab,delay=.7,pk)=>{const mx=Math.max(...v,1);pk=pk??v.indexOf(mx);return v.map((x,i)=>`<div class="${i===pk?'pk':''}"><span style="height:${x/mx*100}%;animation-delay:${delay+i*.04}s"></span>${lab[i]}</div>`).join('')};
+
+function buildStory(){
+  const t=D.scopes[cur],yr=cur==='all'?'':cur,all=cur==='all';
+  const sig=t.signature||{route:' → ',count:0,ratio:1},[ra,rb]=sig.route.split(' → ');
+  const C=[];
+  C.push({bg:'var(--blue)',fg:'#fff',html:`${blob('#3fb2ff',40,-20,90)}${bike}<p class="k a">${all?'Every ride since '+esc(D.meta.first):'Your '+cur}</p><h1 class="h a" ${dl(.1)} style="font-size:15cqw">NYC Bike<br>Wrapped</h1><p class="s a" ${dl(.4)}>Tap to start. Hold to pause.</p>`,dur:9e9});
+  C.push({bg:'var(--yel)',fg:'var(--deep)',light:1,html:`${icoStencil()}<p class="k a">${all?'All told, you took':'This year you took'}</p><p class="mega sl" ${dl(.3)}>${cnt(t.rides)}</p><p class="h a" ${dl(.5)}>rides</p><p class="s a" ${dl(.8)}>On ${t.days_active} different days, about ${t.by_week_avg} a week when you rode. ${t.bikes.ebike>=t.rides-2?'Almost all of them on an e-bike.':''}</p>`});
+  C.push({bg:'var(--sky)',fg:'var(--deep)',light:1,html:`${blob('#ffffff55',-30,60,80)}<p class="k a">You spent</p><p class="big sl" ${dl(.3)}>${cnt(t.time.minutes)}</p><p class="h a" ${dl(.5)}>minutes riding</p><div class="duo a" ${dl(.9)}><div><b>${fmt(t.time.hours)}h</b><span>in the saddle</span></div><div><b>${fmt(t.time.workdays,1)}</b><span>full 8-hour workdays</span></div></div>`});
+  C.push({bg:'var(--night)',fg:'#fff',html:`${icoLane()}<p class="k a">You covered about</p><p class="big sl" ${dl(.3)} style="color:var(--sky)">${cnt(Math.round(t.distance.miles))}</p><p class="h a" ${dl(.5)}>miles</p><div class="duo a" ${dl(.9)}><div><b>${fmt(t.distance.park_loops)}</b><span>laps of the Central Park loop</span></div><div><b>${fmt(t.distance.manhattans)}×</b><span>the length of Manhattan</span></div><div><b>${Math.round(t.distance.chicago*100)}%</b><span>of the way to Chicago</span></div><div><b>${fmt(t.avg.speed)} mph</b><span>average speed</span></div></div><p class="s a" ${dl(1.3)} style="font-size:3.4cqw">Estimated from your stations, adjusted for street detours.</p>`});
+  C.push({bg:'var(--night)',fg:'#fff',dur:10000,html:`<p class="k a">Your year, mapped</p><p class="h a" ${dl(.15)} style="font-size:8.5cqw">${fmt(t.distance.miles)} miles across ${t.hood_count} neighborhoods</p>${streetsSVG()}<p class="s a" ${dl(.3)} style="font-size:3.4cqw">Every route you rode, drawn in the order you first rode it. Thicker lines are routes you rode more.</p>`});
+  if(t.stations.combined.length)C.push({bg:'var(--red)',fg:'#fff',html:`<p class="k a">Your most-used station</p><div class="sl" ${dl(.3)}>${signs(t.stations.combined[0][0])}</div><p class="s a" ${dl(.6)}>${t.stations.combined[0][1]} rides started or ended here.</p><ol class="list">${t.stations.combined.slice(1,5).map(([k,v],i)=>`<li class="a" style="animation-delay:${.9+i*.15}s"><b>${i+2}</b><span>${esc(k)}</span><span>${v}</span></li>`).join('')}</ol>`});
+  if(t.signature)C.push({bg:'var(--deep)',fg:'#fff',html:`${icoPole(ra,rb)}<p class="k a">Your signature route</p><div class="route"><i class="a" ${dl(.2)}></i><p class="a" ${dl(.2)}>${esc(ra)}</p><u class="a" ${dl(.5)}></u><span></span><i class="a" ${dl(.8)}></i><p class="a" ${dl(.8)}>${esc(rb)}</p></div><p class="big sl" ${dl(1.2)} style="margin-top:4cqw;color:var(--sky)">${sig.count}×</p><p class="s a" ${dl(1.4)}>Your record on it is ${t.routes[0].fastest} minutes. ${t.routes[0].nov_public!=null?`In all of ${esc(D.meta.sys.month)}, only ${t.routes[0].nov_public} other trips took this exact route.`:''}</p>`});
+  if(t.office){const o=t.office,[ho]=[o.origin];C.push({bg:'var(--yel)',fg:'var(--deep)',light:1,dur:9000,html:`${icoSkyline()}<p class="k a">Your commute</p><p class="h sl" ${dl(.2)} style="font-size:9cqw">${o.rides} rides to the office</p>${commuteSVG(o)}<div class="duo a cm" ${dl(1.6)}><div><b>${esc(o.depart.replace(' am','am').replace(' pm','pm'))}</b><span>usual start, ±${o.depart_spread} min</span></div><div><b>${o.dur_med} min</b><span>typical ride. Record: ${o.fastest} min</span></div><div><b>${o.home_rides} of ${o.rides}</b><span>times you also biked home</span></div><div><b>${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][o.weekdays.indexOf(Math.max(...o.weekdays))]}s</b><span>your favorite day to bike in</span></div></div><p class="s a" ${dl(2)} style="font-size:3.6cqw">${o.climb_in&&o.climb_home&&o.climb_home.up>o.climb_in.up*1.5?`It's ${o.climb_in.down} ft downhill to work and ${o.climb_home.up} ft uphill home. That might explain the ${o.home_rides} of ${o.rides}.`:`Since ${esc(o.since.replace(/, \d{4}$/,''))}: ${fmt(o.minutes/60,1)} hours and ${usd(o.spent,0)} getting to work.`}</p>`})}
+  C.push({bg:'var(--pink)',fg:'var(--deep)',light:1,html:`${icoLamp()}<p class="k a">Your rider type</p><p class="h sl" ${dl(.3)} style="font-size:12cqw">${t.owl.score>10?'Night owl':t.owl.score<-10?'Early bird':'Any-hour rider'}</p><p class="s a" ${dl(.6)}>Peak hour ${hr(t.typical.hour)}. ${t.owl.late} rides after 9 pm and ${t.owl.early} before 9 am. ${t.after_midnight.count?`${t.after_midnight.count} rides started after midnight, mostly to ${esc(t.after_midnight.to[0]?.[0])}.`:''}</p><div class="cols" style="color:var(--deep)">${cols(t.hours,t.hours.map((_,i)=>i%6?'':i===0?'12a':i===12?'12p':i<12?i+'a':(i-12)+'p'),.8)}</div>`});
+  C.push({bg:'var(--blue)',fg:'#fff',html:`${icoRoute()}<p class="k a">Your busiest month</p><p class="h sl" ${dl(.3)} style="font-size:14cqw">${esc(t.biggest_month.month)}</p><p class="s a" ${dl(.5)}>${t.biggest_month.rides} rides. Summer to winter, your riding drops ${t.dropoff_pct??'–'}%. Favorite day: ${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][t.weekdays.indexOf(Math.max(...t.weekdays))]}.</p><div class="cols" style="color:#fff">${cols(t.months,MON.map(m=>m[0]))}</div>`});
+  const bd=t.biggest_day;
+  C.push({bg:'var(--yel)',fg:'var(--deep)',light:1,html:`<p class="k a">Your biggest day</p><p class="h sl" ${dl(.3)}>${esc(bd.date.replace(/, \d{4}$/,all?'$&':''))}: ${bd.rides} rides</p><ol class="tl">${bd.list.slice().reverse().reverse().map((r,i)=>`<li class="a" style="animation-delay:${.6+i*.18}s"><small>${esc(r.time)}</small>${r.s?esc(r.s)+' → '+esc(r.e):'Ride'}</li>`).join('')}</ol>`});
+  C.push({bg:'var(--night)',fg:'#fff',html:`${icoHoops(t.day_streak.days)}<p class="k a">Longest streak</p><p class="mega sl" ${dl(.3)} style="color:var(--yel)">${cnt(t.day_streak.days)}</p><p class="h a" ${dl(.5)}>days in a row</p><p class="s a" ${dl(.7)}>${esc(t.day_streak.start)} to ${esc(t.day_streak.end)}. You also rode ${t.week_streak.weeks} weeks straight, from ${esc(t.week_streak.start)}.</p><p class="s a" ${dl(1)} style="margin-top:3cqw">Longest break: ${t.longest_break.days} days, ended by a ${t.longest_break.ended_by.dur}-minute ride on ${esc(t.longest_break.ended_by.date)}.</p>`});
+  if(t.weather){const w=t.weather,f=r=>`${Math.round(r.wx.feel)}°F`;C.push({bg:'var(--sky)',fg:'var(--deep)',light:1,html:`${icoSignal(w.rain>0)}<p class="k a">Rain or shine</p><p class="big sl" ${dl(.3)}>${cnt(w.tough_pct)}%</p><p class="h a" ${dl(.5)} style="font-size:8.5cqw">of your rides were in rough weather</p><div class="duo a cm" ${dl(.9)}><div><b>${f(w.coldest)}</b><span>coldest, feels-like. ${esc(w.coldest.date.replace(/, \d{4}$/,''))}</span></div><div><b>${f(w.hottest)}</b><span>hottest, feels-like. ${esc(w.hottest.date.replace(/, \d{4}$/,''))}</span></div><div><b>${w.rain}</b><span>rides in the rain${w.snow?`, ${w.snow} in snow`:''}</span></div><div><b>${Math.round(w.windiest.wx.gust)} mph</b><span>gusts on your windiest ride</span></div></div><div class="cols" style="color:var(--deep);height:24cqw">${cols(w.bins.map(b=>b[1]),w.bins.map(b=>b[0].replace('Below ','<').replace(' and up','+').replace('°F','°')),1.2)}</div><p class="s a" ${dl(1.6)} style="font-size:3.4cqw">Your sweet spot: around ${w.median_t}°F.</p>`})}
+  {const c=t.climb;C.push({bg:'var(--deep)',fg:'#fff',html:`${icoBridge()}<p class="k a">You climbed</p><p class="big sl" ${dl(.3)} style="color:var(--yel)">${cnt(c.up_ft)}</p><p class="h a" ${dl(.5)}>feet</p><p class="s a" ${dl(.7)}>That's ${c.esb} Empire State Buildings, or ${c.statue} Statues of Liberty.</p><p class="s a" ${dl(1)} style="margin-top:3cqw">You also rolled down ${fmt(c.down_ft)} ft. ${c.down_ft>c.up_ft*1.2?'You love a downhill and take something else back up.':''}</p><p class="s a" ${dl(1.3)} style="margin-top:3cqw">Biggest climb: ${c.biggest.up} ft, ${esc(c.biggest.s)} to ${esc(c.biggest.e)} on ${esc(c.biggest.date.replace(/, \d{4}$/,''))}.</p>`})}
+  C.push({bg:'var(--sky)',fg:'var(--deep)',light:1,html:`${icoDocks()}<p class="k a">You unlocked</p><p class="big sl" ${dl(.3)}>${cnt(t.stations.unique)}</p><p class="h a" ${dl(.5)}>stations</p><p class="s a" ${dl(.7)}>That's ${t.stations.pct_system}% of the whole system, across ${t.hood_count} neighborhoods. ${t.stations.one_hit_count} of them you visited exactly once.</p><ol class="list">${t.hoods.slice(0,4).map(([k,v],i)=>`<li class="a" style="animation-delay:${1+i*.15}s"><b>${i+1}</b><span>${esc(k.split(',')[0])}</span><span>${v}</span></li>`).join('')}</ol>`});
+  if(t.eras.length>1)C.push({bg:'var(--deep)',fg:'#fff',html:`<p class="k a">Your life, in eras</p><p class="h sl" ${dl(.3)}>${t.eras.length} different home bases</p><ol class="tl">${t.eras.map((e,i)=>`<li class="a" style="animation-delay:${.6+i*.25}s"><small>${esc(e.label)}</small>${esc(e.hood||e.station)}<br><span style="font-weight:600;opacity:.75">around ${esc(e.station)}</span></li>`).join('')}</ol><p class="s a" ${dl(1.6)}>Based on where most of your rides started and ended each season.</p>`});
+  const m=t.money,c=t.compare,mx=Math.max(c.subway_fares,m.total);
+  C.push({bg:'var(--red)',fg:'#fff',html:`${icoCards()}<p class="k a">Your rides cost</p><p class="big sl" ${dl(.3)}>${cnt(m.total,2,'$')}</p><p class="s a" ${dl(.5)}>About ${usd(m.per_ride)} a ride, before membership. ${m.nonmember?`Pay-as-you-go would have cost about ${usd(m.nonmember.would_pay,0)}.`:''}</p><div class="vs"><div class="a" ${dl(.8)}>Same trips by taxi, roughly<i style="width:100%;animation-delay:.9s">${usd(c.taxi_cost,0)}</i></div><div class="a" ${dl(1)}>By subway at $2.90<i style="width:${c.subway_fares/c.taxi_cost*100}%;animation-delay:1s">${usd(c.subway_fares,0)}</i></div><div class="a me" ${dl(1.2)}>Citi Bike<i style="width:${Math.max(18,m.total/c.taxi_cost*100)}%;animation-delay:1.2s">${usd(m.total,0)}</i></div></div>`});
+  C.push({bg:'var(--yel)',fg:'var(--deep)',light:1,html:`<p class="k a">Fun facts</p><div class="duo a" ${dl(.3)} style="gap:6cqw 4cqw"><div><b>${usd(m.tax,0)}</b><span>in sales tax. About ${m.tax_bagels} bagels.</span></div><div><b>${fmt(t.calories.pizza)}</b><span>pizza slices burned off (${fmt(t.calories.kcal)} calories, roughly)</span></div><div><b>${fmt(c.walk_hours_saved)}h</b><span>saved compared with walking</span></div><div><b>${fmt(c.co2_lbs)} lb</b><span>of CO₂ a car would have made</span></div></div><p class="s a" ${dl(.9)} style="margin-top:4cqw">${t.bikes.unique} different bikes. ${t.bikes.lucky.length?`Luckiest: bike ${esc(t.bikes.sevens[0]||t.bikes.lucky[0])}.`:''} ${t.turnaround?`Quickest swap: ${t.turnaround.minutes} minutes from docking to your next unlock.`:''}</p>`});
+  C.push({bg:'var(--blue)',fg:'#fff',html:`<p class="k a">Your badges</p><div class="badges">${t.badges.map((b,i)=>`<div class="a ${b.got?'got':''}" style="animation-delay:${.3+i*.12}s">${esc(b.name)}<small>${b.got?'Earned. ':b.got===null?'Locked. ':''}${esc(b.why)}</small></div>`).join('')}</div>`});
+  if(!all){const prev=D.years.find(y=>y.year===+cur-1),me=D.years.find(y=>y.year===+cur);if(prev&&prev.rides>20){const r=[['Rides',prev.rides,me.rides,0],['Hours',prev.minutes/60,me.minutes/60,0],['Avg mph',prev.speed,me.speed,1],['Stations',prev.stations,me.stations,0]];
+  C.push({bg:'var(--sky)',fg:'var(--deep)',light:1,html:`<p class="k a">Compared with ${cur-1}</p><p class="h sl" ${dl(.3)}>${me.speed>prev.speed?'Faster, ':'Slower, '}${me.miles>prev.miles?'farther':'closer to home'}</p><div class="duo a" ${dl(.7)} style="gap:6cqw 4cqw">${r.map(([k,a,b,d])=>`<div><b>${fmt(b,d)}</b><span>${k}, ${b>=a?'up':'down'} from ${fmt(a,d)}</span></div>`).join('')}</div><p class="s a" ${dl(1)}>${cur} isn't over yet, so the ride count may still grow.</p>`});}}
+  C.push({bg:'var(--pink)',fg:'var(--deep)',light:1,html:`${icoSharrow()}<p class="k a">Your rider personality</p><p class="h sl" ${dl(.3)} style="font-size:13cqw">${esc(t.personality)}</p><p class="s a" ${dl(.7)}>Typical ride: ${esc(t.typical.weekday)} around ${hr(t.typical.hour)}, ${t.typical.dur} minutes, ${esc((t.typical.route||'somewhere in the city').replace(' → ',' to '))}.</p><p class="k a" ${dl(1.1)} style="margin-top:5cqw">Next year</p><p class="s a" ${dl(1.2)}>At your current pace: about ${D.forecast.rides} rides and ${usd(D.forecast.spend,0)}. Ride #${D.forecast.next_milestone} lands around ${esc(D.forecast.eta)}, ${D.forecast.to_go} rides from now.</p>`});
+  C.push({bg:'var(--blue)',fg:'#fff',html:`<div class="poster sl"><p class="k">NYC Bike Wrapped ${yr||'all time'}</p><div class="row"><div><h3>Rides</h3><div class="n">${fmt(t.rides)}</div></div><div><h3>Miles, about</h3><div class="n">${fmt(t.distance.miles)}</div></div></div><div class="row"><div><h3>Top stations</h3><ol>${t.stations.combined.slice(0,5).map(([k],i)=>`<li><b>${i+1}</b>${esc(k)}</li>`).join('')}</ol></div><div><h3>Signature route</h3><ol><li>${esc(ra)}</li><li>↓</li><li>${esc(rb)}</li></ol><h3 style="margin-top:2.4cqw">Personality</h3><ol><li>${esc(t.personality)}</li></ol></div></div><div class="row"><div><h3>Hours</h3><div class="n">${fmt(t.time.hours)}</div></div><div><h3>Streak</h3><div class="n">${t.day_streak.days} days</div></div></div></div><p class="s a" ${dl(.6)} style="text-align:center">Screenshot to share. Every other stat is in All stats.</p>`,dur:9e9});
+  return C;
+}
+function renderStory(){
+  cards=buildStory();
+  $('cards').innerHTML=cards.map((c,i)=>`<section class="card" style="background:${c.bg};color:${c.fg}" aria-label="Card ${i+1} of ${cards.length}">${c.html}</section>`).join('');
+  $('top').innerHTML=cards.map(()=>'<i><b></b></i>').join('');
+  idx=0;if(view==='story')show(0);
+}
+let counters=[];
+function countUp(el){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const to=+el.dataset.to,dec=+el.dataset.dec,pre=el.dataset.pre,t0=performance.now(),c={el,end:pre+fmt(to,dec),done:false};counters.push(c);
+  const step=now=>{if(c.done)return;const k=Math.min(1,Math.max(0,(now-t0-300)/1200)),v=to*(1-(1-k)**3);el.textContent=pre+fmt(v,dec);if(k<1)requestAnimationFrame(step);else c.done=true};
+  requestAnimationFrame(step);
+}
+/* A tap while a card is still animating jumps it to its finished state and holds there until the next tap. */
+const finite=a=>a.effect?.getComputedTiming?.().iterations!==Infinity;
+function animating(){const el=$('cards').children[idx];return !!el&&(el.getAnimations({subtree:true}).some(a=>a.playState==='running'&&finite(a))||counters.some(c=>!c.done))}
+function settle(){
+  const el=$('cards').children[idx];
+  el.getAnimations({subtree:true}).filter(finite).forEach(a=>{try{a.finish()}catch(e){}});
+  counters.forEach(c=>{c.done=true;c.el.textContent=c.end});
+  clearTimeout(timer);left=9e9;held=false;$('stage').classList.remove('paused');
+  const bar=$('top').children[idx];if(bar)bar.className='done';
+}
+function next(){if(animating())settle();else show(idx+1)}
+function show(i){
+  if(!cards.length)return;
+  idx=Math.max(0,Math.min(cards.length-1,i));
+  const els=$('cards').children,bars=$('top').children,dur=cards[idx].dur||7500;
+  [...els].forEach((e,j)=>e.classList.toggle('on',j===idx));
+  [...bars].forEach((b,j)=>{b.className=j<idx?'done':j===idx&&dur<1e8?'now':j===idx&&idx?'done':''});
+  const b0=bars[idx].firstChild,nb=b0.cloneNode();bars[idx].replaceChild(nb,b0);
+  const el=els[idx];
+  el.querySelectorAll('*').forEach(n=>n.getAnimations?.().forEach(a=>{a.cancel();a.play()}));
+  counters=[];el.querySelectorAll('[data-to]').forEach(countUp);
+  $('stage').classList.toggle('light',!!cards[idx].light);
+  $('stage').style.setProperty('--dur',dur+'ms');
+  $('stage').classList.remove('paused');held=false;
+  clearTimeout(timer);left=dur;started=performance.now();
+  if(dur<1e8&&view==='story')timer=setTimeout(()=>show(idx+1),dur);
+}
+function pause(){if(held)return;held=true;clearTimeout(timer);left-=performance.now()-started;$('stage').classList.add('paused')}
+function resume(){if(!held)return;held=false;$('stage').classList.remove('paused');started=performance.now();if(left<1e8)timer=setTimeout(()=>show(idx+1),Math.max(0,left))}
+let downAt=0,hold=null;
+['prev','next'].forEach(id=>{const b=$(id);
+  b.addEventListener('pointerdown',()=>{downAt=performance.now();hold=setTimeout(pause,250)});
+  b.addEventListener('pointerup',()=>{clearTimeout(hold);const long=performance.now()-downAt>=250;downAt=0;if(held){resume();if(long)return}if(id==='next')next();else show(idx-1)});
+  b.addEventListener('pointercancel',()=>{clearTimeout(hold);resume()});
+});
+document.addEventListener('keydown',e=>{if(view!=='story')return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();next()}else if(e.key==='ArrowLeft')show(idx-1)});
+
+/* ---------- STATS ---------- */
+const S=(b,l,sm,hot)=>`<div class="st${hot?' hot':''}"><b>${b}</b><span>${l}</span>${sm?`<small>${sm}</small>`:''}</div>`;
+const hb=(list,fmtv=v=>v)=>{const mx=Math.max(...list.map(x=>x[1]),1);return `<div class="hb">${list.map(([k,v])=>`<div><span>${esc(k)}</span><span>${fmtv(v)}</span><i style="width:${Math.max(2,v/mx*100)}%"></i></div>`).join('')}</div>`};
+const vb=(vals,labs)=>{const mx=Math.max(...vals,1),pk=vals.indexOf(mx);return `<div class="vb">${vals.map((v,i)=>`<div class="${i===pk?'pk':''}" title="${esc(labs[i])}: ${v}"><span style="height:${v/mx*100}%"></span>${esc(labs[i]).length>4?'':esc(labs[i])}</div>`).join('')}</div>`};
+const tbl=(head,rows,num=[])=>`<div class="scroll"><table class="stack"><thead><tr>${head.map((h,i)=>`<th class="${num.includes(i)?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${num.includes(i)?'n':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const sec=(id,title,lede,body)=>`<section class="band sec" id="${id}"><div class="in"><h2>${title}</h2>${lede?`<p class="lede">${lede}</p>`:''}${body}</div></section>`;
+const recRow=(k,r,extra)=>[k,`${esc(r.date)}, ${esc(r.time)}`,rt(r),r.dur+' min','~'+fmt(r.dist,1)+' mi',usd(r.price),extra??fmt(r.speed,1)+' mph'];
+
+function renderStats(){
+  const t=D.scopes[cur],m=t.money,c=t.compare,all=cur==='all';
+  const fee=parseFloat(store.get('cbw-fee')||''),bday=store.get('cbw-bday')||'';
+  const sections=[
+  ['overview','Overview'],['records','Records'],['calendar','Calendar'],['stations','Stations and routes'],['places','Places'],['habits','Habits'],['money','Money'],['bikes','Bikes'],['compare','Compared with'],['weather','Weather'],['you','You']];
+  let h=`<nav class="jump" aria-label="Sections">${sections.map(([id,n])=>`<a href="#stats" data-j="${id}">${n}</a>`).join('')}</nav>`;
+  h+=sec('overview',`${fmt(t.rides)} rides, ${fmt(t.time.hours)} hours, about ${fmt(t.distance.miles)} miles`,`${all?`Everything from ${esc(D.meta.first)} to ${esc(D.meta.last)}.`:`Your ${cur}, through ${esc(t.latest.date)}.`} Distances are estimated from station locations.`,
+   `<div class="g">${S(fmt(t.rides),'Rides',`${t.days_active} days with a ride, ${t.by_week_avg} a week when active`,1)+S(fmt(t.time.hours),'Hours riding',`${fmt(t.time.minutes)} minutes, ${t.time.days} days, ${t.time.workdays} workdays`)+S('~'+fmt(t.distance.miles),'Miles',`${t.distance.park_loops} Central Park loops, ${Math.round(t.distance.chicago*100)}% of NYC to Chicago`)+S(fmt(t.avg.speed,1)+' mph','Average speed',`Median ${t.avg.speed_med} mph`)}</div>
+   <div class="g2"><div><h3>Average and median ride</h3>${tbl(['','Average','Median'],[['Duration',t.avg.dur+' min',t.avg.dur_med+' min'],['Distance','~'+t.avg.dist+' mi','~'+t.avg.dist_med+' mi'],['Cost',usd(t.avg.cost),usd(t.avg.cost_med)],['Speed',t.avg.speed+' mph',t.avg.speed_med+' mph']],[1,2])}</div>
+   <div><h3>Your typical ride</h3><p style="font-size:22px;font-weight:800;margin:0">A ${esc(t.typical.weekday)} around ${hr(t.typical.hour)}, ${t.typical.dur} minutes, ${esc((t.typical.route||'somewhere in the city').replace(' → ',' to '))}.</p><p class="lede" style="margin-top:8px">Your most common weekday, hour, duration and route, combined.</p></div></div>
+   <div class="g2"><div><h3>Rides by year</h3>${hb(D.years.map(y=>[String(y.year),y.rides]))}</div><div><h3>Rides by month</h3>${vb(t.by_month.map(x=>x[1]),t.by_month.map(x=>ym(x[0])))}<p class="ride">${esc(ym(t.by_month[0][0]))} to ${esc(ym(t.by_month.at(-1)[0]))}. Peak: ${esc(t.biggest_month.month)}, ${t.biggest_month.rides} rides.</p></div></div>`);
+  const R=t.records;
+  h+=sec('records','Records','Your extremes. Speed is estimated distance over ride time, for rides of 3 minutes or more.',
+   tbl(['Record','When','Route','Time','Distance','Cost','Speed'],[recRow('Longest by time',R.longest_time),recRow('Shortest by time',R.shortest_time),recRow('Longest by distance',R.longest_dist),recRow('Shortest by distance',R.shortest_dist),recRow('Fastest',R.fastest),recRow('Slowest',R.slowest),recRow('Most expensive',R.priciest),recRow('Cheapest',R.cheapest),recRow('Most unusual',t.unusual)],[3,4,5,6])+
+   `<div class="g2"><div><h3>Firsts and milestones</h3>${tbl(['Ride','When','Route'],[['First'+(all?' ever':' of '+cur),`${esc(t.first.date)}, ${esc(t.first.time)}`,rt(t.first)],['Latest',`${esc(t.latest.date)}, ${esc(t.latest.time)}`,rt(t.latest)],...Object.entries(t.milestones).filter(([k])=>k!=='1').map(([k,r])=>['#'+fmt(r.n)+(all?'':` (your ${k}th of ${cur})`),`${esc(r.date)}`,rt(r)])])}
+   <p class="ride">Citi Bike anniversary: ${esc(D.meta.first)}. Ride #${D.forecast.next_milestone} is ${D.forecast.to_go} rides away, around ${esc(D.forecast.eta)} at your pace.</p></div>
+   <div><h3>Biggest stretches</h3><div class="g">${S(t.biggest_day.rides,'Most rides in one day',esc(t.biggest_day.date)+', a '+esc(t.biggest_day.weekday),1)+S(t.biggest_week.rides,'Biggest week','Week of '+esc(t.biggest_week.start))+S(t.biggest_month.rides,'Biggest month',esc(t.biggest_month.month))+S(t.biggest_year.rides,'Biggest year',String(t.biggest_year.year))}</div></div></div>`);
+  const hmx=Math.max(...t.heat.flat(),1);
+  h+=sec('calendar','Calendar','Streaks, breaks and when you ride.',
+   `<div class="g">${S(t.day_streak.days+' days','Longest daily streak',`${esc(t.day_streak.start)} to ${esc(t.day_streak.end)}`,1)+S(t.week_streak.weeks+' weeks','Longest weekly streak',`${esc(t.week_streak.start)} to ${esc(t.week_streak.end)}`)+S(t.longest_break.days+' days','Longest break',`After ${esc(t.longest_break.after.date)}. Ended by ${rt(t.longest_break.ended_by)} on ${esc(t.longest_break.ended_by.date)}`)+S(fmt(t.avg_gap_hours)+'h','Average gap between rides',`Median ${t.median_gap_hours} hours`)+(t.turnaround?S(t.turnaround.minutes+' min','Quickest turnaround',`Docked at ${esc(t.turnaround.docked.e)}, unlocked again ${esc(t.turnaround.next.time)} on ${esc(t.turnaround.next.date)}`):'')}</div>
+   <div class="g2"><div><h3>Hour by weekday</h3><div class="heat" role="img" aria-label="Heatmap of rides by hour and weekday"><span></span>${Array.from({length:24},(_,i)=>`<span>${i%6?'':i===0?'12a':i===12?'12p':i<12?i+'a':(i-12)+'p'}</span>`).join('')}${t.heat.map((row,d)=>`<span>${WD[d]}</span>`+row.map((v,hh)=>`<i title="${WD[d]} ${hr(hh)}: ${v} rides" style="opacity:${v?.12+.88*v/hmx:.05}"></i>`).join('')).join('')}</div><p class="ride">Peak: ${hr(t.typical.hour)}. Favorite day: ${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][t.weekdays.indexOf(Math.max(...t.weekdays))]}.</p></div>
+   <div><h3>Seasons</h3>${hb(t.seasons)}<p class="ride">${t.dropoff_pct!=null?`Your average winter month has ${t.dropoff_pct}% fewer rides than your average summer month.`:''}</p>
+   <h3 style="margin-top:20px">Daylight</h3>${hb([['Daytime',t.light.day||0],['Around sunset',t.light.sunset||0],['Around sunrise',t.light.sunrise||0],['After dark',t.light.night||0]])}<p class="ride">Sunrise and sunset computed for New York on each ride's date.</p></div></div>
+   <div class="g2"><div><h3>Holiday rides</h3>${t.holidays.length?tbl(['Holiday','When','Route'],t.holidays.map(x=>[esc(x.holiday),`${esc(x.date)}, ${esc(x.time)}`,rt(x)])):'<p class="lede">No rides on holidays.</p>'}</div>
+   <div><h3>Birthday rides</h3><label class="f">Your birthday<input type="date" id="bday" value="${esc(bday)}"></label><p id="bdayout" class="ride"></p></div></div>`);
+  const routeRows=t.routes.map(r=>[esc(r.route),r.count,r.fastest+' min',r.median+' min',r.slowest+' min',r.nov_public??'–']);
+  h+=sec('stations','Stations and routes',`${t.stations.unique} stations, ${t.stations.pct_system}% of the ${fmt(t.stations.system)} in the system.`,
+   `<div class="g">${S(esc(t.home.station),'Home station',`Where your days most often start and end. ${t.home.uses} uses, ${esc(t.home.hood)}`,1)+(t.home.anchor?S(esc(t.home.anchor),'Second anchor',`${t.home.anchor_uses} uses in ${esc(t.home.anchor_hood)}. Likely work, school or a regular spot`):'')+S(t.round_trips.count,'Round trips','Rides that ended where they started')+S(t.explorer_score+'%','Explorer score','Share of your station visits that were somewhere new')}</div>
+   <div class="g2"><div><h3>Top starts</h3>${hb(t.stations.starts)}</div><div><h3>Top ends</h3>${hb(t.stations.ends)}</div><div><h3>Top combined</h3>${hb(t.stations.combined.slice(0,8))}</div>
+   <div><h3>New stations discovered</h3>${vb(t.new_stations.map(x=>x[1]),t.new_stations.map(x=>ym(x[0])))}<p class="ride">${t.stations.one_hit_count} one-hit wonders: stations you used once.</p></div></div>
+   <h3 style="margin-top:32px">Top routes</h3>${tbl(['Route','Rides','Fastest','Median','Slowest','Others in '+esc(D.meta.sys.month)],routeRows,[1,2,3,4,5])}
+   <p class="ride">${t.signature?`Signature route: ${esc(t.signature.route)}, ridden ${t.signature.count} times, ${t.signature.ratio}× your runner-up.`:''}${t.rarest?` Rarest route: ${esc(t.rarest.route)}, which ${t.rarest.public?'only '+t.rarest.public+' other trips':'no one else'} took in ${esc(D.meta.sys.month)}.`:''}</p>
+   <div class="g2"><div><h3>Direction split</h3>${tbl(['Pair','A to B','B to A'],t.direction.map(p=>[`${esc(p.a)} ↔ ${esc(p.b)}`,p.ab,p.ba]),[1,2])}</div>
+   <div><h3>One-way habits</h3>${t.one_way.length?`<p class="lede" style="margin-bottom:8px">Places you bike to but rarely bike back from.</p>`+tbl(['To','From','There','Back'],t.one_way.map(p=>[esc(p.b),esc(p.a),p.ab,p.ba]),[2,3]):'<p class="lede">None. You ride both ways.</p>'}</div></div>
+   <h3 style="margin-top:32px">Personal records on repeated routes</h3>${tbl(['Route','Rides','Record','Set on','Median'],t.prs.slice(0,25).map(p=>[esc(p.route),p.rides,p.pr+' min',esc(p.pr_date),p.median+' min']),[1,2,4])}${t.prs.length>25?`<p class="ride">Showing your 25 most-ridden of ${t.prs.length} repeated routes.</p>`:''}
+   <div class="g2"><div><h3>Life eras</h3>${tbl(['When','Main area','Anchor station','Rides'],t.eras.map(e=>[esc(e.label),esc(e.hood),esc(e.station),e.rides]),[3])}<p class="ride">The neighborhood with the most rides each season. A change usually means a new home, job or routine.</p></div>
+   <div><h3>Forgotten favorites</h3>${t.forgotten.length?tbl(['Station','Uses','Last used'],t.forgotten.map(f=>[esc(f.station),f.uses,`${esc(f.last)} (${f.days} days ago)`]),[1]):'<p class="lede">None yet.</p>'}${t.forgotten_routes.length?tbl(['Route','Rides','Last ridden'],t.forgotten_routes.map(f=>[esc(f.route),f.uses,esc(f.last)]),[1]):''}</div></div>`);
+  const ex=t.extremes;
+  h+=sec('places','Places',`${t.hood_count} neighborhoods. The map tab shows them all.`,
+   `<div class="g">${S(t.territory_sq_mi+' sq mi','Territory','Area enclosed by all your stations',1)+S(esc(t.center_hood?.split(',')[0]||'–'),'Center of gravity',`The average location of your rides: ${t.center[0]}, ${t.center[1]}`)+S(t.crossings.count,'Borough crossings',`${t.crossings.bridge_likely} likely bridge rides`)+(t.farthest?S('~'+t.farthest.miles+' mi','Farthest station from home',esc(t.farthest.station)):'')}</div>
+   <div class="g2"><div><h3>Top neighborhoods</h3>${hb(t.hoods)}</div><div><h3>Boroughs</h3>${hb(t.boroughs)}<h3 style="margin-top:20px">Crossings</h3>${t.crossings.pairs.length?hb(t.crossings.pairs):'<p class="lede">None.</p>'}</div>
+   <div><h3>Edges of your map</h3>${tbl(['','Station'],[['Northernmost',esc(ex.north)],['Southernmost',esc(ex.south)],['Easternmost',esc(ex.east)],['Westernmost',esc(ex.west)]])}</div></div>`);
+  const wp=t.weekday_persona,we=t.weekend_persona;
+  h+=sec('habits','Habits','Commutes, personalities and night riding.',
+   `<div class="g2"><div><h3>Likely commutes</h3>${t.commutes.length?tbl(['Route','Rides','Leaves','Varies by','Takes'],t.commutes.map(x=>[`${esc(x.frm)} to ${esc(x.to)} (${x.part})`,x.rides,esc(x.depart),'±'+x.depart_sd+' min',`${x.dur_med} min ±${x.dur_sd}`]),[1,3]):'<p class="lede">No regular weekday rush-hour route found.</p>'}<p class="ride">Weekday rides between 6 and 11 am or 4 and 9 pm on the same route, 4 or more times. ${t.commute_total.rides} commute rides, ${fmt(t.commute_total.minutes)} minutes in total.</p></div>
+   <div><h3>Weekday you and weekend you</h3>${tbl(['','Weekdays','Weekends'],[['Rides',`${wp?.rides??0} (${wp?.share??0}%)`,`${we?.rides??0} (${we?.share??0}%)`],['Average ride',(wp?.avg_dur??'–')+' min',(we?.avg_dur??'–')+' min'],['Peak hour',wp?hr(wp.peak_hour):'–',we?hr(we.peak_hour):'–'],['Top station',esc(wp?.top_station),esc(we?.top_station)],['Speed',(wp?.avg_speed??'–')+' mph',(we?.avg_speed??'–')+' mph']])}</div></div>
+   <div class="g" style="margin-top:32px">${S((t.owl.score>0?'+':'')+t.owl.score,'Night owl score',`From −100 (all early bird) to +100 (all night owl). ${t.owl.early} rides before 9 am, ${t.owl.late} after 9 pm`,1)+S(esc(t.earliest.time),'Earliest ride of the day',`${esc(t.earliest.date)}: ${rt(t.earliest)}`)+S(esc(t.latest_clock.time),'Latest ride of the night',`${esc(t.latest_clock.date)}: ${rt(t.latest_clock)}`)+S(t.after_midnight.count,'After-midnight rides',t.after_midnight.to.length?'Mostly to '+t.after_midnight.to.map(x=>esc(x[0])+' ('+x[1]+')').join(', '):'')}</div>`);
+  const nm=m.nonmember,trueCost=fee>0?(m.total+fee*(all?Math.max(1,D.years.filter(y=>y.rides>20).length):1))/t.rides:null;
+  h+=sec('money','Money',`${usd(m.total)} in total, ${usd(m.per_ride)} a ride, ${usd(m.per_min,3)} a minute, about ${usd(m.per_mile)} a mile.`,
+   `<div class="g">${S(usd(m.total),'Total spent','Before membership fees',1)+S(usd(m.tax),'Sales tax',`About ${m.tax_bagels} bagels' worth`)+S(m.free,'Free rides',`Longest run: ${m.free_run} free rides in a row`)+(nm?S(usd(nm.saved,0),'Saved compared with pay-as-you-go',`At ${usd(nm.unlock)} to unlock plus ${usd(nm.per_min)} a minute, the rates on your own pay-as-you-go ride of ${esc(nm.from_ride)}`):'')}</div>
+   <div class="g2"><div><h3>Where the money went</h3>${hb([['Ride charges',m.charge],['Sales tax',m.tax],['Unlock fees',m.unlock],['Credits and waived fees',Math.abs(m.credit)]],v=>usd(v))}</div>
+   <div><h3>Spending by month</h3>${vb(m.by_month.map(x=>x[1]),m.by_month.map(x=>ym(x[0])))}<p class="ride">${m.by_year.map(([y,v])=>`${y}: ${usd(v)}`).join(' · ')}</p></div>
+   <div><h3>Most expensive</h3>${tbl(['','Which','Spent','Rides'],[['Route',esc(m.top_route[0]),usd(m.top_route[1]),m.top_route[2]],['Start station',esc(m.top_station[0]),usd(m.top_station[1]),m.top_station[2]],['Weekday',esc(m.top_weekday[0]),usd(m.top_weekday[1]),m.top_weekday[2]],['Month',esc(m.top_month[0]),usd(m.top_month[1]),m.top_month[2]]],[2,3])}</div>
+   <div><h3>Membership</h3><label class="f">Annual membership price<input type="number" id="fee" inputmode="decimal" min="0" step="0.01" placeholder="e.g. what you paid" value="${fee>0?fee:''}"></label>
+   <p id="feeout" style="font-weight:700">${trueCost?`True cost per ride, membership included: ${usd(trueCost)}.${nm?` Break-even: membership pays for itself once pay-as-you-go would have cost more than the fee. You passed it ${nm.would_pay-nm.paid>fee?'this period':'not yet'}.`:''}`:'Enter your membership price to see your true cost per ride and break-even point.'}</p></div></div>`);
+  const bq=t.bikes.by_quarter,re=t.bikes.reunions;
+  h+=sec('bikes','Bikes',`${t.bikes.unique} different bikes. E-bike or classic is inferred from each ride's charges.`,
+   `<div class="g">${S(t.bikes.ebike,'E-bike rides','',1)+S(t.bikes.classic,'Classic rides',t.bikes.unknown?t.bikes.unknown+' unknown':'')+S(re.length,'Bike reunions','Bikes you rode more than once')+S(esc(t.bikes.highest),'Highest bike number','Lowest: '+esc(t.bikes.lowest))}</div>
+   <div class="g2"><div><h3>E-bike share over time</h3>${hb(bq.map(([k,e,c])=>[k,Math.round(e/(e+c)*100)]),v=>v+'%')}${t.bikes.advantage.length?tbl(['Route','E-bike','Classic'],t.bikes.advantage.map(a=>[esc(a.route),a.ebike+' min',a.classic+' min']),[1,2]):'<p class="ride">Not enough classic rides on the same routes to measure the e-bike speed advantage.</p>'}</div>
+   <div><h3>Reunions</h3>${re.length?tbl(['Bike','Rides','First','Last','Apart'],re.slice(0,8).map(r=>[esc(r.bike),r.times,esc(r.first),esc(r.last),r.gap_days+' days']),[1,4]):'<p class="lede">Every ride was a different bike.</p>'}
+   <h3 style="margin-top:20px">Number trivia</h3><div class="chips">${[...t.bikes.repeats.map(b=>['Triple digits',b]),...t.bikes.palindromes.map(b=>['Palindrome',b]),...t.bikes.lucky.map(b=>['Lucky',b])].map(([k,b])=>`<span class="chip">${k}: ${esc(b)}</span>`).join('')||'<span class="ride">Nothing special this time.</span>'}</div></div></div>`);
+  h+=sec('compare','Compared with','Rough models, explained below. Good for bragging, not for accounting.',
+   `<div class="g">${S(usd(c.subway_fares,0),'Subway fares','Same trips at $2.90, one swipe each')+S(fmt(c.subway_minutes/60)+'h','Subway time',`About ${fmt((c.subway_minutes-t.time.minutes)/60)} hours more than biking`,1)+S(usd(c.taxi_cost,0),'Taxi or ride-hail',`About ${usd(c.taxi_cost-m.total,0)} more than you paid. ${fmt((c.taxi_minutes-t.time.minutes)/60)} hours ${c.taxi_minutes>t.time.minutes?'slower':'faster'}`)+S(fmt(c.walk_hours_saved)+'h','Saved compared with walking','At 3 mph')+S(usd(c.gas,0),'Gas a car would burn',`${fmt(c.co2_lbs)} lb of CO₂ avoided, plus parking`)+S(fmt(t.calories.kcal),'Calories, roughly',`${t.calories.pizza} slices of pizza`)}</div>
+   <div class="g2"><div><h3>Best transport decision</h3><p style="font-weight:700">${rideLine(t.best_decision.ride)}</p><p class="ride">About ${t.best_decision.saved} minutes faster than the subway would have been.</p></div>
+   <div><h3>Worst transport decision</h3><p style="font-weight:700">${rideLine(t.worst_decision.ride)}</p><p class="ride">Walking straight there would have taken about ${t.worst_decision.walk_min} minutes. Maybe you took the scenic way.</p></div>
+   <div><h3>Compared with other riders</h3>${tbl(['','You','Everyone in '+esc(t.vs_others.month)],[['Median ride',t.vs_others.my_median+' min',t.vs_others.sys_median+' min'],['E-bike share',t.vs_others.my_ebike+'%',t.vs_others.sys_ebike+'%'],['Stations used',t.stations.unique,fmt(t.stations.system)+' exist']])}<p class="ride">From Citi Bike's public trip data, ${fmt(D.meta.sys.trips)} trips.</p></div></div>
+   <p class="ride" style="margin-top:24px">How these are estimated: distance is the straight line between your stations times 1.15 for street detours. Subway: 10 minutes of walking and waiting plus 14 mph. Taxi: $3 plus $3.50 a mile plus time and $2.50 in surcharges, plus an 18% tip, at 11 mph. Car: 25 mpg at $3.40 a gallon, 0.89 lb of CO₂ a mile. Calories: about 5 a minute on an e-bike, 8 on a classic. Weather is Open-Meteo's hourly history for central New York at the hour each ride started. Climb uses USGS terrain data (AWS Terrain Tiles) sampled along the line between stations; water and bridge ramps aren't counted.</p>`);
+  if(t.weather){const w=t.weather,cl=t.climb,wl=(k,r)=>[k,`${esc(r.date)}, ${esc(r.time)}`,rt(r),`${Math.round(r.wx.t)}°F (feels ${Math.round(r.wx.feel)}°F)`,`${r.wx.p?r.wx.p+' in/h rain':r.wx.snow?r.wx.snow+' in snow':'dry'}, wind ${Math.round(r.wx.wind)} mph, gusts ${Math.round(r.wx.gust)}`];
+  h+=sec('weather','Weather and hills',`${w.tough_pct}% of your rides were in rain, snow, wind, freezing cold or 85°F+ heat. You climbed ${fmt(cl.up_ft)} ft.`,
+   `<div class="g">${S(w.tough_pct+'%','Weather toughness score',`${w.tough} of your rides in rough conditions`,1)+S(w.rain,'Rides in the rain',w.snow?w.snow+' in snow':'')+S(w.cold,'Rides below 35°F',w.hot+' rides at 85°F or hotter')+S(w.windy,'Windy rides','Wind 18 mph or more, or gusts of 30+')+S(fmt(cl.up_ft)+' ft','Total climb',`${cl.esb} Empire State Buildings. ${fmt(cl.down_ft)} ft downhill`,1)+S(cl.per_ride+' ft','Climb per ride','On average')}</div>
+   <h3 style="margin-top:32px">Weather records</h3>${tbl(['Record','When','Route','Temperature','Conditions'],[wl('Coldest',w.coldest),wl('Hottest',w.hottest),wl('Wettest',w.wettest),wl('Windiest',w.windiest)])}
+   <div class="g2"><div><h3>Rides by temperature</h3>${hb(w.bins)}<p class="ride">Your median ride temperature: ${w.median_t}°F.</p></div>
+   <div><h3>Hilliest routes</h3>${tbl(['Route','Climb','Descent','Rides'],cl.hilliest.map(x=>[esc(x.route),x.up+' ft',x.down+' ft',x.rides]),[1,2,3])}<p class="ride">Biggest single climb: ${cl.biggest.up} ft, ${rt(cl.biggest)}, ${esc(cl.biggest.date)}.</p></div></div>`);}
+  const fc=D.forecast;
+  h+=sec('you','You',`${esc(t.personality)}.`,
+   `<div class="g2"><div><h3>Badges</h3><div class="chips">${t.badges.map(b=>`<span class="chip ${b.got?'got':''}" title="${esc(b.why)}">${esc(b.name)}</span>`).join('')}</div><div class="hb" style="margin-top:14px">${t.badges.map(b=>`<p class="ride" style="margin:0">${esc(b.name)}: ${esc(b.why)}</p>`).join('')}</div></div>
+   <div><h3>Year over year</h3>${tbl(['Year','Rides','Hours','Spent','Mph','Miles','Stations'],D.years.map(y=>[y.year,y.rides,fmt(y.minutes/60),usd(y.spent,0),y.speed??'–',fmt(y.miles),y.stations]),[1,2,3,4,5,6])}</div>
+   <div><h3>Next year's forecast</h3><div class="g">${S(fc.rides,'Rides in the next 12 months','At the pace of '+esc(fc.basis),1)+S(usd(fc.spend,0),'Spending')+S('#500',esc(fc.eta),fc.to_go+' rides to go')}</div></div>
+   </div>`);
+  $('v-stats').innerHTML=h;
+  const bi=$('bday');const bo=()=>{const v=bi.value;store.set('cbw-bday',v);if(!v){$('bdayout').textContent='Add your birthday to find rides on it. It stays in this browser.';return}const[,mm,dd]=v.split('-');const hit=D.map.rides.filter(r=>r[0].slice(5,10)===`${mm}-${dd}`&&(cur==='all'||r[0].startsWith(cur)));$('bdayout').textContent=hit.length?`${hit.length} birthday ride${hit.length>1?'s':''}: ${hit.map(r=>r[0].slice(0,4)).join(', ')}.`:'No birthday rides yet.'};bi.addEventListener('change',bo);bo();
+  $('fee').addEventListener('change',e=>{store.set('cbw-fee',e.target.value);const y=$('v-stats').scrollTop;renderStats();$('v-stats').scrollTop=y});
+  $('v-stats').querySelectorAll('[data-j]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$(a.dataset.j).scrollIntoView({behavior:'smooth'})}));
+}
+
+/* ---------- MAP ---------- */
+const proj=([lat,lng])=>[(lng+74.3)*1000*Math.cos(40.73*Math.PI/180),(41-lat)*1000];
+function pathD(k){const c=D.map.paths[k];if(c)return 'M'+c.map(q=>proj(q).map(v=>v.toFixed(1)).join(',')).join('L');const[a,b]=k.split('-').map(Number),s=D.map.stations;return 'M'+proj([s[a][1],s[a][2]]).map(v=>v.toFixed(1)).join(',')+'L'+proj([s[b][1],s[b][2]]).map(v=>v.toFixed(1)).join(',')}
+function polyPath(g){const rings=g.type==='Polygon'?[g.coordinates]:g.coordinates;return rings.map(p=>p.map(r=>'M'+r.map(([x,y])=>proj([y,x]).map(v=>v.toFixed(1)).join(',')).join('L')+'Z').join('')).join('')}
+function commuteSVG(o){
+  const st=D.map.stations,ks=[...new Set(o.origins)],cnt=new Map();o.origins.forEach(k=>cnt.set(k,(cnt.get(k)||0)+1));
+  const pts=[o.path].flatMap(k=>{const c=D.map.paths[k];return c?c.map(proj):k.split('-').map(i=>proj([st[i][1],st[i][2]]))});
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);let x0=Math.min(...xs)-14,y0=Math.min(...ys)-6,w=Math.max(...xs)-x0+14,h=Math.max(...ys)-y0+6;const ar=1.5;
+  if(w/h<ar){const nw=h*ar;x0-=(nw-w)/2;w=nw}else{const nh=w/ar;y0-=(nh-h)/2;h=nh}
+  const ix=Object.fromEntries(st.map((s,i)=>[s[0],i])),H=proj([st[ix[o.origin]][1],st[ix[o.origin]][2]]),W=proj([st[ix[o.office_station]][1],st[ix[o.office_station]][2]]);
+  const boro=Object.values(D.map.boroughs).map(g=>`<path d="${polyPath(g)}" fill="#f4d000" stroke="#d9b800" stroke-width=".3"/>`).join('');
+  const other=ks.filter(k=>k!==o.path).map((k,i)=>`<path class="rt" pathLength="1" d="${pathD(k)}" style="stroke:#0a4bff;stroke-width:.6px;stroke-opacity:.55;animation-delay:${(1.1+i*.1).toFixed(2)}s"/>`).join('');
+  const main=`<path class="rt" pathLength="1" d="${pathD(o.path)}" style="stroke:#ff3b30;stroke-width:1.1px;animation-duration:1.6s;animation-delay:.4s"/>`;
+  const pin=(p,l,anchor)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="1" fill="#06123d" stroke="#fff" stroke-width=".4"/><text x="${(p[0]+(anchor==='end'?-1.8:1.8)).toFixed(1)}" y="${(p[1]+1.1).toFixed(1)}" text-anchor="${anchor}" font-size="2.4" font-weight="900" fill="#06123d" paint-order="stroke" stroke="#ffd60a" stroke-width="1">${l}</text>`;
+  return `<svg class="streets" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" style="flex:0 0 auto;height:40cqw;background:#ffe45c;border-radius:3cqw" aria-hidden="true">${boro}${other}${main}${pin(H,'Home',H[0]>W[0]?'end':'start')}${pin(W,'Office',W[0]>H[0]?'end':'start')}</svg>`;
+}
+function streetsSVG(){
+  const st=D.map.stations,rides=D.map.rides.filter(r=>(cur==='all'||r[0].startsWith(cur))&&r[1]>=0&&r[2]>=0&&r[1]!==r[2]&&st[r[1]][1]!=null&&st[r[2]][1]!=null);
+  const order=[],cnt=new Map();rides.forEach(([,a,b])=>{const k=a<b?a+'-'+b:b+'-'+a;if(!cnt.has(k))order.push(k);cnt.set(k,(cnt.get(k)||0)+1)});
+  const xs=[],ys=[];rides.forEach(([,a,b])=>[a,b].forEach(i=>{const p=proj([st[i][1],st[i][2]]);xs.push(p[0]);ys.push(p[1])}));
+  if(!xs.length)return '';
+  let x0=Math.min(...xs)-6,y0=Math.min(...ys)-6,w=Math.max(...xs)-x0+6,h=Math.max(...ys)-y0+6;const ar=.86;
+  if(w/h<ar){const nw=h*ar;x0-=(nw-w)/2;w=nw}else{const nh=w/ar;y0-=(nh-h)/2;h=nh}
+  const mx=Math.max(...cnt.values()),n=order.length,step=Math.min(.06,4.2/n);
+  const boro=Object.values(D.map.boroughs).map(g=>`<path class="bo" d="${polyPath(g)}"/>`).join('');
+  const lines=order.map((k,i)=>{const v=cnt.get(k);return `<path class="rt" pathLength="1" d="${pathD(k)}" style="stroke-width:${(.5+2.4*Math.sqrt(v/mx)).toFixed(2)}px;stroke-opacity:${(.45+.55*v/mx).toFixed(2)};animation-delay:${(.5+i*step).toFixed(2)}s"/>`}).join('');
+  return `<svg class="streets" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${boro}${lines}</svg>`;
+}
+let vbx=null,ST=[],playing=null;
+function renderMap(){
+  const svg=$('mapsvg'),t=D.scopes[cur];
+  ST=D.map.stations.map(([n,la,lo,hd,b])=>({n,p:la!=null?proj([la,lo]):null,hd,b,c:0}));
+  const rides=D.map.rides.filter(r=>cur==='all'||r[0].startsWith(cur));
+  const rc=new Map();
+  rides.forEach(([,s,e])=>{if(s>=0)ST[s].c++;if(e>=0)ST[e].c++;if(s>=0&&e>=0&&s!==e&&ST[s].p&&ST[e].p){const k=s<e?s+'-'+e:e+'-'+s;rc.set(k,(rc.get(k)||0)+1)}});
+  const mx=Math.max(...rc.values(),1),smx=Math.max(...ST.map(s=>s.c),1);
+  const boro=Object.entries(D.map.boroughs).map(([b,g])=>`<path d="${polyPath(g)}" fill="#18264f" stroke="#2c3f7a" stroke-width=".6"><title>${esc(b)}</title></path>`).join('');
+  const lines=[...rc].sort((a,b)=>a[1]-b[1]).map(([k,v])=>`<path d="${pathD(k)}" fill="none" stroke="#3fb2ff" stroke-width="${(.35+1.6*v/mx).toFixed(2)}" stroke-opacity="${(.3+.7*v/mx).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+  const used=ST.map((s,i)=>({...s,i})).filter(s=>s.c&&s.p).sort((a,b)=>a.c-b.c);
+  const glow=used.map(s=>`<circle cx="${s.p[0].toFixed(1)}" cy="${s.p[1].toFixed(1)}" r="${(1.2+4*Math.sqrt(s.c/smx)).toFixed(1)}" fill="#ff3b30" opacity=".2"/>`).join('');
+  const dots=used.map(s=>`<circle data-i="${s.i}" cx="${s.p[0].toFixed(1)}" cy="${s.p[1].toFixed(1)}" r="${(.5+1.8*Math.sqrt(s.c/smx)).toFixed(2)}" fill="${s.c/smx>.3?'#ffd60a':'#ff3b30'}" stroke="#0d1630" stroke-width=".2"/>`).join('');
+  // seasonal centers of gravity
+  const seas=new Map();rides.forEach(([d,s,e])=>{const q=d.slice(0,4)+' Q'+(Math.floor((+d.slice(5,7)-1)/3)+1);for(const k of[s,e])if(k>=0&&ST[k].p){const a=seas.get(q)||[0,0,0];a[0]+=ST[k].p[0];a[1]+=ST[k].p[1];a[2]++;seas.set(q,a)}});
+  const cg=[...seas].filter(([,a])=>a[2]>=10).sort().map(([q,a])=>[q,a[0]/a[2],a[1]/a[2]]);
+  const cgp=cg.length>1?`<polyline points="${cg.map(c=>c[1].toFixed(1)+','+c[2].toFixed(1)).join(' ')}" fill="none" stroke="#ffd60a" stroke-width="1" stroke-dasharray="2 2"/>`:'';
+  const cgd=cg.map(([q,x,y])=>`<rect x="${(x-1.4).toFixed(1)}" y="${(y-1.4).toFixed(1)}" width="2.8" height="2.8" fill="#ffd60a" stroke="#06123d" stroke-width=".6"><title>Center of gravity, ${esc(q)}</title></rect>`).join('');
+  svg.innerHTML=`<g id="mg">${boro}<g id="lines">${lines}</g>${glow}${dots}${cgp}${cgd}<g id="anim"></g></g>`;
+  $('mapsum').textContent=`${t.stations.unique} stations and ${rc.size} routes, across ${t.hood_count} neighborhoods. Territory: ${t.territory_sq_mi} square miles.`;
+  fitRides();
+  svg.querySelectorAll('circle[data-i]').forEach(c=>{c.addEventListener('pointerenter',e=>{const s=ST[+c.dataset.i];const tip=$('tip');tip.textContent=`${s.n}: ${s.c} rides · ${s.hd||''}`;tip.style.display='block';const r=svg.getBoundingClientRect();tip.style.left=Math.min(r.width-240,e.clientX-r.left+10)+'px';tip.style.top=(e.clientY-r.top+10)+'px'});c.addEventListener('pointerleave',()=>$('tip').style.display='none')});
+}
+function setVB(){$('mapsvg').setAttribute('viewBox',vbx.map(v=>v.toFixed(1)).join(' '))}
+function fitRides(){const p=ST.filter(s=>s.c&&s.p).map(s=>s.p);if(!p.length)return;const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);const pad=8;vbx=[Math.min(...xs)-pad,Math.min(...ys)-pad,Math.max(...xs)-Math.min(...xs)+2*pad,Math.max(...ys)-Math.min(...ys)+2*pad];
+  const r=$('mapsvg').getBoundingClientRect(),ar=(r.width||1)/(r.height||1);if(vbx[2]/vbx[3]<ar){const w=vbx[3]*ar;vbx[0]-=(w-vbx[2])/2;vbx[2]=w}else{const hh=vbx[2]/ar;vbx[1]-=(hh-vbx[3])/2;vbx[3]=hh}setVB()}
+function zoom(k,cx,cy){if(!vbx)return;cx??=vbx[0]+vbx[2]/2;cy??=vbx[1]+vbx[3]/2;vbx=[cx-(cx-vbx[0])*k,cy-(cy-vbx[1])*k,vbx[2]*k,vbx[3]*k];setVB()}
+{const svg=$('mapsvg');let drag=null;
+ svg.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,vbx[0],vbx[1]];svg.setPointerCapture(e.pointerId);svg.style.cursor='grabbing'});
+ svg.addEventListener('pointermove',e=>{if(!drag)return;const r=svg.getBoundingClientRect(),s=vbx[2]/r.width;vbx[0]=drag[2]-(e.clientX-drag[0])*s;vbx[1]=drag[3]-(e.clientY-drag[1])*s;setVB()});
+ svg.addEventListener('pointerup',()=>{drag=null;svg.style.cursor='grab'});
+ svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(e.deltaY>0?1.15:1/1.15,vbx[0]+(e.clientX-r.left)/r.width*vbx[2],vbx[1]+(e.clientY-r.top)/r.height*vbx[3])},{passive:false});}
+$('zin').onclick=()=>zoom(1/1.4);$('zout').onclick=()=>zoom(1.4);$('fit').onclick=fitRides;
+$('play').onclick=()=>{
+  const btn=$('play'),g=$('anim'),lines=$('lines');
+  if(playing){cancelAnimationFrame(playing);playing=null;btn.setAttribute('aria-pressed','false');btn.textContent='Play timeline';g.innerHTML='';lines.style.opacity=1;$('clock').textContent='';return}
+  const rides=D.map.rides.filter(r=>(cur==='all'||r[0].startsWith(cur))&&r[1]>=0&&r[2]>=0&&ST[r[1]].p&&ST[r[2]].p);
+  btn.setAttribute('aria-pressed','true');btn.textContent='Stop';lines.style.opacity=.08;g.innerHTML='';
+  const per=Math.max(25,Math.min(120,18000/rides.length));let i=0,last=0;
+  const step=now=>{if(now-last>=per&&i<rides.length){last=now;const[d,s,e]=rides[i++],a=ST[s].p,b=ST[e].p;
+    g.insertAdjacentHTML('beforeend',`<path d="${pathD(s<e?s+'-'+e:e+'-'+s)}" fill="none" stroke="#ffd60a" stroke-width=".9" stroke-opacity=".6" stroke-linecap="round" stroke-linejoin="round"/>`);
+    const[yy,mm,dd]=d.slice(0,10).split('-');$('clock').textContent=`${MON[mm-1]} ${+dd}, ${yy} · ride ${i}`}
+    if(i<rides.length)playing=requestAnimationFrame(step);else{playing=null;btn.setAttribute('aria-pressed','false');btn.textContent='Play timeline';lines.style.opacity=1}};
+  playing=requestAnimationFrame(step);
+};
+
+/* ---------- ROUTING ---------- */
+function renderYears(){$('yrs').innerHTML=D.order.map(y=>`<button type="button" data-y="${y}" aria-pressed="${y===cur}">${y==='all'?'All time':y}</button>`).join('')}
+$('yrs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.y;store.set('cbw-year',cur);renderYears();renderStory();renderStats();if(view==='map')renderMap();else mapDirty=true});
+let mapDirty=true;
+function route(){
+  view=['story','stats','map'].includes(location.hash.slice(1))?location.hash.slice(1):'story';
+  ['story','stats','map'].forEach(v=>{$('v-'+v).classList.toggle('on',v===view);$('t-'+v).toggleAttribute('aria-current',v===view);if(v===view)$('t-'+v).setAttribute('aria-current','page')});
+  clearTimeout(timer);
+  if(view==='story')show(idx);
+  if(view==='map'&&mapDirty){mapDirty=false;requestAnimationFrame(renderMap)}
+}
+addEventListener('hashchange',route);
+/* ---------- APP: landing, receiving rides, crunching ---------- */
+const CB='https://account.citibikenyc.com';
+const say=(t,err)=>{const el=$('status');el.textContent=t;el.classList.toggle('err',!!err);el.hidden=!t};
+function show_land(){document.body.classList.add('nodata');$('land').hidden=false;$('newfile').hidden=true}
+async function weather(range){
+  const q='latitude=40.73&longitude=-73.99&hourly=temperature_2m,apparent_temperature,precipitation,snowfall,wind_speed_10m,wind_gusts_10m,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FNew_York';
+  const today=new Date(),iso=d=>d.toISOString().slice(0,10),capEnd=iso(new Date(today-2*864e5));
+  const end=range[1]<capEnd?range[1]:capEnd,get=u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(r.status));
+  const [a,f]=await Promise.allSettled([range[0]<=end?get(`https://archive-api.open-meteo.com/v1/archive?${q}&start_date=${range[0]}&end_date=${end}`):Promise.reject('none'),get(`https://api.open-meteo.com/v1/forecast?${q}&past_days=14&forecast_days=1`)]);
+  const H={time:[]},K=['temperature_2m','apparent_temperature','precipitation','snowfall','wind_speed_10m','wind_gusts_10m','weather_code'];K.forEach(k=>H[k]=[]);
+  const ix=new Map();
+  for(const res of [a,f]){if(res.status!=='fulfilled')continue;const h=res.value.hourly;h.time.forEach((t,i)=>{if(h.temperature_2m[i]==null)return;let j=ix.get(t);if(j==null){j=H.time.length;ix.set(t,j);H.time.push(t)}K.forEach(k=>H[k][j]=h[k][i])})}
+  return H.time.length?H:null;
+}
+let NYC=null;
+async function crunch(raw){
+  $('land').hidden=true;say('Crunching your rides…');
+  try{
+    if(!Array.isArray(raw)||!raw.length)throw new Error('That file has no rides in it.');
+    NYC=NYC||await fetch('data/nyc.json').then(r=>r.json());
+    const range=BikeWrapped.dateRange(raw);if(!range)throw new Error("Couldn't read any rides from that file. Is it the one the bookmark saved?");
+    say('Checking the weather for every ride…');
+    let WX=null;try{WX=await Promise.race([weather(range),new Promise(r=>setTimeout(()=>r(null),15000))])}catch(e){}
+    say('Adding it all up…');await new Promise(r=>setTimeout(r,30));
+    D=BikeWrapped.build(raw,NYC,WX);
+    store.set('bw-raw',JSON.stringify(raw));
+    document.body.classList.remove('nodata');say('');$('newfile').hidden=false;
+    const y=store.get('cbw-year');cur=D.order.includes(y)?y:D.order[0];idx=0;
+    renderYears();renderStory();try{renderStats()}catch(e){console.warn(e);$('v-stats').innerHTML='<p id="status">Some stats need station details that weren\'t in your file.</p>'}mapDirty=true;if(!['#story','#stats','#map'].includes(location.hash))history.replaceState(null,'','#story');route();
+  }catch(e){console.error(e);say((e&&e.message)||'Something went wrong reading your rides.',1);show_land()}
+}
+function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{crunch(JSON.parse(r.result))}catch(e){say("That doesn't look like the rides file. It should be called citibike-rides.json.",1)}};r.readAsText(f)}
+$('pick').addEventListener('change',e=>readFile(e.target.files[0]));
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drag')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drag')});
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drag');readFile(e.dataTransfer.files[0])});
+$('newfile').addEventListener('click',()=>{try{localStorage.removeItem('bw-raw')}catch(e){}location.hash='';location.reload()});
+// rides sent by the bookmark from the Citi Bike tab
+addEventListener('message',e=>{
+  if(e.origin!==CB||!e.data||e.data.type!=='bw-rides')return;
+  try{e.source.postMessage({type:'bw-ack'},CB)}catch(_){}
+  if(!window._got){window._got=1;crunch(e.data.rides)}
+});
+// the bookmark: built from this page's own address so it works wherever this is hosted
+fetch('scraper.js').then(r=>r.text()).then(code=>{
+  const home=location.href.split('#')[0];
+  const bm=code.replace("'__HOME__'",JSON.stringify(home));
+  $('bm').href='javascript:'+encodeURIComponent(bm.replace(/^\s*\/\/.*$/gm,''));
+  $('copy').onclick=()=>{navigator.clipboard.writeText(bm).then(()=>{$('copy').textContent='Copied. Paste it into the console on your ride history page.'})};
+});
+const saved=store.get('bw-raw');
+if(location.hash==='#receive'&&window.opener){show_land();$('land').hidden=true;say('Waiting for your rides from the Citi Bike tab… Keep that tab open. This takes about a minute.');try{window.opener.postMessage({type:'bw-ready'},CB)}catch(e){}}
+else if(saved){try{crunch(JSON.parse(saved))}catch(e){show_land()}}
+else show_land();
+$('loading').remove();
+}
+</script>
+</body>
+</html>
